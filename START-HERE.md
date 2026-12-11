@@ -38,4 +38,4 @@ Read the end marker to detect truncation. If Python is unavailable, fetch the sa
     python scripts/check-job.py job.json
     python scripts/run-tests.py
 
-Use trusted local renderer; no network, no unverified packages. A screenshot produced by a renderer must actually be viewed by an agent or reviewer before evidence is recorded. For signed-off exact SVG, inspect at destination size and preserve the source. If a path is inaccessible or tool missing, explain the limitation and keep whatever verified work exists.
+Use trusted local renderer; no network, no unverified packages. If CairoSVG is missing but Playwright/Chromium and Pillow are already available, add --backend browser to the render and review-sheet commands. A screenshot produced by a renderer must actually be viewed by an agent or reviewer before evidence is recorded. For signed-off exact SVG, inspect at destination size and preserve the source. If a path is inaccessible or tool missing, explain the limitation and keep whatever verified work exists.

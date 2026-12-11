@@ -36,7 +36,7 @@ Start with references and art direction, then thumbnails, gesture and masses, si
     python scripts/render-svg.py work/lab/geometry.svg work/lab/geometry.png --width 960
     python scripts/run-tests.py
 
-Geometry, compilation, linter and evidence checks use the Python standard library. Optional renderer/contact-sheet dependencies: CairoSVG and Pillow (Cairo native runtime may be needed), or Playwright with an already installed Chromium browser. Use an authorized installed renderer or target browser if these are unavailable. Never install packages, browser binaries or paid services without authorization. Rendering and review are required; a script is optional. View actual PNGs using the host's image inspection capability.
+Geometry, compilation, linter and evidence checks use the Python standard library. Optional renderer dependencies: CairoSVG (Cairo native runtime may be needed), or Playwright with an already installed Chromium browser. Review sheets and blind comparison packs need Pillow; review sheets can use either renderer. Use an authorized installed renderer or target browser if these are unavailable. Never install packages, browser binaries or paid services without authorization. Rendering and review are required; a script is optional. View actual PNGs using the host's image inspection capability.
 
 ## Release and quality boundary
 
