@@ -1,6 +1,6 @@
 # Agent SVG Vector Art
 
-**Version 2.0.0 | SVG-first, editor-independent**
+**Version 2.1.0 | SVG-first, editor-independent**
 
 A practical Agent Skill for creating original professional-quality editable vector artwork directly as SVG: icons, identity marks, illustrations, mascots, organic contours, illustrated interfaces, diagrams and patterns. No proprietary graphics editor, special desktop connector or image-generation service is required. The original repository URL is retained for compatibility.
 
@@ -25,11 +25,14 @@ Start with references and art direction, then thumbnails, gesture and masses, si
 - [Professional visual standards](references/visual-standard.md), [QA](references/qa.md), [failure cases and trial protocol](references/scenario-testing.md).
 - [Research sources](references/sources.md), [negative calibration audit](tests/ARTISTIC-AUDIT.md), [validation record](tests/VALIDATION.md).
 - [Job template](assets/job-template.json), [starter SVG](assets/starter.svg), [stage plan](assets/leaf-stage-plan.json), [geometry lab plan](assets/geometry-lab-plan.json).
+- [Production card](references/production-card.md): concise execution loop; deep references on demand.
+- [Workbench](scripts/workbench.py): create jobs and batch actual previews, family proof sheets and candidate manifests.
 - [Geometry helpers](scripts/svg_geometry.py), [stage compiler](scripts/compile-stage.py), [route loader](scripts/load-route.py), [renderer](scripts/render-svg.py), [review sheet](scripts/review-sheet.py), [blind review pack](scripts/review-pack.py), [SVG linter](scripts/validate-svg.py), [evidence checker](scripts/check-job.py), [test runner](scripts/run-tests.py).
 
 ## Quick start (Python 3.9+)
 
     python scripts/load-route.py --route B D J
+    python scripts/workbench.py init path/to/job --route A --brief "Create a school icon family"
     python scripts/compile-stage.py assets/leaf-stage-plan.json gesture work/v001
     python scripts/compile-stage.py assets/geometry-lab-plan.json geometry work/lab
     python scripts/validate-svg.py work/lab/geometry.svg --profile pure
@@ -40,6 +43,6 @@ Geometry, compilation, linter and evidence checks use the Python standard librar
 
 ## Release and quality boundary
 
-The old editor-centric workflow has been retired from the current tree; Git history preserves it. The previous owner-rejected artwork is still available only for reviewer calibration. A successful synthetic test does not establish visual taste, true independent review or professional output. This release does not claim the earlier art was accepted. The final v2.0.0 implementation passed 112 automated regressions on Windows, plus actual Chromium lab, multi-size review-sheet and prior dashboard compatibility renders. These results do not establish professional artistic competence. See the validation record for exact test revisions, visual findings and outstanding live art trials.
+The old editor-centric workflow has been retired from the current tree; Git history preserves it. The previous owner-rejected artwork is still available only for reviewer calibration. A successful synthetic test does not establish visual taste, true independent review or professional output. This release does not claim the earlier art was accepted. The v2.0.0 baseline passed 112 automated regressions on Windows, plus actual Chromium lab, multi-size review-sheet and prior dashboard compatibility renders. Version 2.1.0 reduces reading burden and batches artwork proof generation; see the usability evaluation for measured outcomes and limitations. These results do not establish professional artistic competence. See the validation record for exact test revisions, visual findings and outstanding live art trials.
 
 MIT license. The repository contains original code/instructions and original negative fixtures; professional reference works are linked for study, not bundled or licensed for copying.

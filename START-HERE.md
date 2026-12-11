@@ -21,16 +21,19 @@
 | J | Reference-assisted tracing | rights, crop mapping, contour reduction |
 | K | Illustrated UI / educational dashboard | card grid, type, clipping, hand/object contact |
 
-Combine e.g. B D J for a bird logo, C D J K for an educational scene, F G I for glass prism recreation. A packet contains workflow, fundamentals, math, markup, QA, visual standards and only selected style sections. Add tracing for J; add trial protocol only for skill evaluations:
+Combine e.g. B D J for a bird logo, C D J K for an educational scene, F G I for glass prism recreation. The default compact packet contains a production card and selected style sections, with links to deep math, markup, drawing and QA references. Add tracing for J; add trial protocol only for skill evaluations:
 
     python scripts/load-route.py --route C D J K --list
     python scripts/load-route.py --route C D J K
     python scripts/load-route.py --route A --trial
+    python scripts/load-route.py --route C D J K --deep
 
 Read the end marker to detect truncation. If Python is unavailable, fetch the same relative documents directly. Do not read unrelated material. For complex path geometry use [SVG mathematics](references/svg-math.md) plus scripts/svg_geometry.py; for arbitrary complex art author direct SVG or your own build program. The compiler is an optional accelerator and not a substitute for visual judgement.
 
 ## Local tools
 
+    python scripts/workbench.py init path/to/job --route A --brief "Create four coherent school UI icons"
+    python scripts/workbench.py proof path/to/job --svg exports/a.svg exports/b.svg --sizes 16 24 48 --profile icon --viewbox 0 0 24 24 --label v001
     python scripts/compile-stage.py assets/leaf-stage-plan.json silhouette work/v002
     python scripts/render-svg.py work/v002/silhouette.svg review/silhouette.png --width 512
     python scripts/validate-svg.py work/v002/silhouette.svg --profile pure

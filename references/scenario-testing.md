@@ -35,3 +35,7 @@ A previous educational dashboard construction used deliberate paths, local chara
     python scripts/compile-stage.py assets/geometry-lab-plan.json geometry work/lab
     python scripts/render-svg.py work/lab/geometry.svg work/lab/geometry.png --width 960
 Inspect this geometry fixture for math correctness, not artistic merit. For actual live art, create independent benchmark/critique evidence. Record test counts, exact commit, platform/renderer and limitations in tests/VALIDATION.md. Do not fabricate professional acceptance.
+
+## Usability engineering
+
+Use task-based evaluation, not just compliance questions. See [usability protocol](../tests/USABILITY.md). Distinguish author self-trial, fresh-agent production, independent visual judgement and customer approval. Measure task success and quality defects, actual effort (elapsed time, calls, revision and rework, unnecessary reading), recovery and owner satisfaction. Compare matched briefs and environments; report blocked trials separately. A quick failed artwork is not efficient. Do not treat a lower context size alone as proof of professional output.

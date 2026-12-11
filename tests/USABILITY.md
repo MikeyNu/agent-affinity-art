@@ -1,0 +1,17 @@
+# Usability engineering protocol
+
+Adapt ISO 9241-11's effectiveness, efficiency and satisfaction in context to agent-operated tools; see https://www.iso.org/obp/ui/#iso:std:iso:9241:-11:ed-2:v1:en . Agent satisfaction is not measured by asking the model whether it likes the docs. Measure owner/reviewer acceptance, interventions, and rework; proxy indicators of friction must be labeled as such.
+
+## Study design
+- Use a fresh agent, pinned skill revision, isolated workspace, equivalent actual brief/refs and renderer/tool access. No answer-key coaching. Record environment, model, time/resource limits and task outputs. Compare baseline vs changed skill on matched briefs where possible. For stronger evidence compare no-skill controls and repeat across models and task types.
+- Primary outcome: deliverable meets actual brief and professional benchmark, assessed on isolated rendered images by calibrated independent visual reviewer/owner. Technical pass is required, but not sufficient. Count unacceptable geometry, likeness, readability, style and polish defects as task failures. Owner approval remains separate.
+- Efficiency: measure total elapsed time and model/tool actions to accepted output, document reads and repeated reads, renders, revisions, manual corrections, unavailable dependency errors, and user interventions. Report token counts only when observable. Count incomplete/blocked runs separately; don't rank faster rejected art as better.
+- Inspect representative scenarios: 4 related outline icons, editorial object illustration, bird/animal logo, expressive human figure, illustrated dashboard, exact local repair. Include a known mediocre negative control and professional peers. Review images at appropriate scale and context. Do not score narrative plans as finished art.
+- Collect actual screenshots and candidate bytes, compare at matched scale. Use neutral labels in blind review. Do not lead reviewer with answer key. Never infer user satisfaction from silence.
+- Diagnose observed failures, revise smallest upstream guidance/tool and rerun affected briefs; protect exact-fidelity/repair scope. Publish observed data, limitations and version. No claim of professional viability until accepted outputs are observed repeatedly.
+
+## v2.1.0 formative audit
+
+The v2.0.0 default route loader reads a broad reference library even for routine assets. On the authorized Windows clone, before revisions, A packet 46,863 chars / 6,318 words; C/F/G packet 47,725 chars / 6,419 words; C/D/J/K packet 53,806 chars / 7,250 words (route output only). This is measurable navigation burden, not measured model-token savings. The earlier 1.1.x agent trials also observed repeated reads; that history is a formative signal, not a current baseline.
+  
+Two fresh Codex v0.154.0 production sessions were attempted with real peer SVG and PNG references, one for an icon family and one for a science spot illustration. Both failed before any completed tool action with account usage-limit errors. No art or behavior data were obtained. No extra credits purchased; no comparison of fresh-agent quality or time is claimed. The current improvement targets document loading, repetitive proof construction and hash/evidence friction identified in the audit. Review compact and deep modes and test actual proof utility; record real author trial outcomes separately.
