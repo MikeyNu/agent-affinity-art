@@ -47,6 +47,28 @@
     "status": "not-reviewed",
     "scores": {},
     "technical_checks": {},
-    "blockers": []
+    "blockers": [],
+    "major_defects": [],
+    "not_applicable": {}
+  },
+  "reference_assisted": false,
+  "reference_records": [],
+  "evidence": {
+    "native_file": "",
+    "native_reopened": false,
+    "editable_objects_verified": false,
+    "native_preview": "",
+    "independent_preview": "",
+    "renderer_match": false,
+    "svg_file": "",
+    "svg_preflight": false,
+    "pure_vector_verified": false,
+    "target_size_preview": "",
+    "landmarks": "",
+    "contour_decisions": "",
+    "overlay": "",
+    "silhouette_without_reference": "",
+    "exact_conversion": false,
+    "conversion_reason": ""
   }
 }

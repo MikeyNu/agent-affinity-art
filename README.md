@@ -1,6 +1,6 @@
 # Agent Affinity Art
 
-An Affinity-first, critique-driven vector illustration skill for AI agents. Version 1.0.0.
+An Affinity-first, critique-driven vector illustration skill for AI agents. Version 1.1.0.
 
 ## Start here
 
@@ -41,3 +41,11 @@ Designed against Affinity 3.3.3 SDK documentation and Affinity by Canva desktop 
 This is a reusable method and toolset, not a guarantee that an agent has vision, GUI access, or professional artistic judgement. Treat the evaluations as acceptance tests, not claimed benchmark results. Keep the user's private references and project outputs outside this public repository.
 
 Licence: MIT; third-party resources are linked, not redistributed.
+
+## Reference tracing, native workbench and scenario QA
+
+- [Selective photographic tracing](references/tracing.md): reference selection, rights, anatomical landmark construction, contour reduction, smoothing and optical refinement.
+- [Two photo-assisted studies](assets/trace-studies.svg) and [reference provenance](assets/trace-studies.md).
+- [Native construction workbench](references/native-construction.md), [stage compiler](scripts/compile-stage.py) and [leaf plan](assets/leaf-stage-plan.json).
+- [Scenario test protocol](references/scenario-testing.md), [validation record](tests/VALIDATION.md), [acceptance evidence checker](scripts/check-job.py) and regression tests.
+- Run python scripts/test-validate.py, python scripts/test-compile.py and python scripts/test-job.py. Use python scripts/check-job.py job.json to verify recorded acceptance evidence. A structure check is not visual approval. Fresh-agent native trials are separate from deterministic regressions.

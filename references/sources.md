@@ -25,3 +25,12 @@ Reviewed December 11, 2026. This skill synthesizes principles into original agen
 | [W3C WCAG non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) | meaningful graphical cues and adjacent contrast |
 
 Artistic workflow, ratios, scoring rubric and stage gates are original implementation heuristics based on these resources, not universal standards.
+
+## Selective tracing and native path planning
+
+- [Affinity placing images](https://www.affinity.studio/help/media-place-images/) and [Layers panel](https://www.affinity.studio/help/panels-layers-panel/): reference registration, opacity and locking.
+- [Affinity Image Trace](https://www.affinity.studio/help/object-control-imagetrace/): threshold and curve-fit tradeoffs; selective manual drawing is preferred for stylized work.
+- [September 2026 release notes](https://www.affinity.studio/help/sep-26-release-notes/): curve energy inspection, scripting and version-specific tools.
+- [Creative Commons FAQ](https://creativecommons.org/faq/): derivative-use rights, attribution and source licence checks.
+- [Divide Length](https://www.affinity.studio/help/scripting-tutorial-divide-length/): native CurveBuilder and cubic path reconstruction.
+- [Photographic study provenance](../assets/trace-studies.md): source photographs and adaptation notes.

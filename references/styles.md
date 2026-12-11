@@ -28,3 +28,7 @@ Design a rhythm and rules: interval, amplitude, line width, phase, tension, repe
 
 ## I. Reference reconstruction / repair
 Do not invent new composition if fidelity is requested. Match aspect ratio and placement. Lock reference; document 8-12 landmarks and exact layer ordering, palette samples where appropriate, negative spaces, shape crossings and direction. Construct major paths manually/native or via staged exchange from observed landmarks; auto-trace only if user specifically accepts it and source rights permit. Compare same-size aligned overlay (toggle or reduced opacity), then compare full view and closeups. Fix geometry and continuity before cosmetics. Separate intentional reference flaws from defects the user wants repaired; don't replicate generative artifacts blindly. Keep previous approved effect/shape unless asked to change it.
+
+## J. Selective photographic tracing (combine with B, C, D, E or I)
+
+For a recognizable bird logo, animal, person, pose or object, use [tracing workflow](tracing.md). Trace essential masses and contour events, not pixel-level detail; choose continuous curves or deliberate straight edges, preserve genuine cusps, remove noisy irregularities and merge shapes intentionally. Verify rights and inspect hidden-reference silhouette before style/color. For exact recreation preserve the approved contour and tolerance; simplification is not permission to change the brief.

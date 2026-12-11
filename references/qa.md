@@ -45,3 +45,7 @@ Installation only if user/environment permits. CairoSVG requires Cairo native ru
 ## Final evidence
 
 Record exact native and export paths, format/dimensions, version, screenshot or PNG proof, validator result, independent render check, score and unresolved defects. Reopen the native file and verify several named editable objects via Nodes/Layers. Reopen export and compare. Pure vector: no image elements/embedded bitmap and no rasterized brush/effect. Verify transparency over dark/light. For icon sets verify stroke/optical weight, consistent viewBox and semantic file names. For print verify profile, bleed, dimensions and requested PDF/EPS requirements. Deliver only clean final outputs, with checkpoint work separate. If any test not run, mark not run and why.
+
+## Additional acceptance evidence
+
+Use [scenario protocol](scenario-testing.md) and scripts/check-job.py to gate acceptance. Verify rights and an aligned overlay for reference-assisted construction, required stages in order, actual-size preview, before/after comparison, native source reopening, vector editability and target render parity. A missing visual proof cannot be replaced by a high self-score. This structural checker is not a visual reviewer or proof of authentic tool actions.

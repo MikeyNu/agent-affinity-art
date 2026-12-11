@@ -16,3 +16,5 @@ Run when a route is unfamiliar or when validating a skill change. These are test
 | E10 failure | simulate unavailable GUI or non-interactive session | no fake app claim, preserve work, report fallback/blocked gate |
 
 [Kingfisher study](../assets/kingfisher-stages.svg) is a small original instructional plate. Read it as construction logic, not a template to copy. Left: gesture and masses; centre: silhouette and overlap; right: colour and selective detail. Actual commissions should go through thumbnail and revision evidence. Suggested evaluation record: brief, build/tool route, checkpoint images, objective checks, rubric, defects, final paths, pass/fail. Have a separate reviewer blind-score if available; don't invent human reviews.
+
+For photo-assisted studies, use [trace study](../assets/trace-studies.svg), [provenance](../assets/trace-studies.md) and [scenario suite](scenario-testing.md). Run automated regressions and record whether each trial is a same-agent walkthrough, independently rendered visual study, fresh independent agent run or native end-to-end trial. Do not count proposed behavior as executed model behavior.

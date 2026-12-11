@@ -37,3 +37,7 @@ A complex curve may be easier to calculate outside the GUI. Write a stage-specif
 ## Export and interoperability
 
 Use File > Export or Quick Export in the visible version; use Slice Studio for many independent assets. For SVG set export area precisely (artboard/selection as appropriate), enable viewBox, choose sufficient decimal precision (start 3-4, test tiny shapes and large coordinates), and decide live text vs text curves. For pure vector choose Rasterize: Nothing if offered, then inspect for missing unsupported content. This option may omit unsupported elements, so replace them with exportable geometry instead of accepting mismatch. Unsupported-property rasterization is only allowed in a disclosed hybrid job. Keep editable original prior to expanding variable strokes or flattening transforms on a copy. Test in independent renderer and re-open in Affinity; check clip paths, gradient transforms, fill rules, caps/joins, text, stroke widths and transparency. Do not assume preset names across releases.
+
+## Reference placement and selective contour construction
+
+Read [tracing guide](tracing.md) for the staged approach. Use File > Place, locked reference layer and reduced opacity, separate construction/vector groups; toggle reference visibility before export. Inspect Pen/Node curve energy if available, retain genuine corners and remove only redundant points. Image Trace is version-dependent and not the default for original stylized artwork. For editable scripted curves, see [native workbench](native-construction.md).

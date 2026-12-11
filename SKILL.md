@@ -4,7 +4,7 @@ description: Create, repair and refine original editable 2D vector artwork in Af
 license: MIT
 compatibility: Windows Affinity by Canva and authorized Desktop Commander with image inspection. Native scripting is optional and beta; verify the installed SDK. Python 3 for optional export checks. Older Affinity Designer builds use the GUI/import route.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: "MikeyNu"
 ---
 
@@ -12,7 +12,7 @@ metadata:
 
 ## Non-negotiable contract
 
-Act as illustrator, art director and production designer, not a one-shot SVG generator. The visible result is the objective; XML validity is only a technical gate. Use Affinity for actual editable production. Do not use image generation, raster tracing, a stock icon library, emoji, or an embedded bitmap as a shortcut to an original vector commission. A raster reference may be placed in a locked, non-exporting guide layer if allowed. Use an existing asset only with permission and provenance. If a genuine Affinity session is impossible, report the blocker and label any intermediate alternative accurately.
+Act as illustrator, art director and production designer, not a one-shot SVG generator. The visible result is the objective; XML validity is only a technical gate. Use Affinity for actual editable production. Do not use image generation, raster tracing, a stock icon library, emoji, or an embedded bitmap as a shortcut to an original vector commission. A raster reference may be placed in a locked, non-exporting guide layer if allowed. Selective manual tracing over rights-verified photographs is encouraged for natural subjects; [tracing rules](references/tracing.md) distinguish this from automated pixel contour tracing. Use an existing asset only with permission and provenance. If a genuine Affinity session is impossible, report the blocker and label any intermediate alternative accurately.
 
 Read this file completely. Then read the required references. Never invent tools, methods, paths, Affinity versions, visual inspections or saves. An agent receiving just the repo URL should fetch this file and the indicated relative files at the same revision. Do not read every source article before beginning; use the research index to resolve uncertainties.
 
@@ -31,13 +31,14 @@ Always read [fundamentals](references/fundamentals.md), [desktop](references/des
 | Detailed, semi-realistic, gradient vector | G | light/value study and material checks |
 | Patterns, decorative, abstract, waves | H | repeat or continuity tests, rhythm |
 | Recreate supplied reference | I plus closest style | fidelity overlay and feature checklist |
+| Natural subject / pose from photograph | [Tracing](references/tracing.md) plus closest style | provenance, landmark guide, reduced contour, target-size silhouette and overlay |
 
 Combine routes as needed. User-supplied dimensions, style and fidelity take precedence over defaults; do not impose a house style.
 
 ## Start / resume
 
 1. Identify authorized device, OS, installed Affinity build, live session and tool schemas. Do not switch devices or steal a shared desktop. Read any project-specific rules first. Choose native script, controlled GUI, or intermediate import route using [desktop](references/desktop.md). Record capability evidence. Do not assume an MCP connector is installed or enabled.
-2. Agree by inference when harmless: target surface, canvas, deliverable, visual mood, style reference, colour space, smallest display, pure vector vs permitted hybrid. Ask only if a material ambiguity cannot be resolved. For reference recreation, prioritize fidelity over novelty. For logos avoid deceptive similarity. Record assumptions.
+2. Agree by inference when harmless: target surface, canvas, deliverable, visual mood, style reference, colour space, smallest display, pure vector vs permitted hybrid. Ask only if a material ambiguity cannot be resolved. For reference recreation, prioritize fidelity over novelty. For recognizable natural subjects or human poses, use [selective tracing](references/tracing.md): search for and actually inspect suitable real photographs when no authorized reference is provided, verify derivative rights, then construct over a locked guide; simplify rather than auto-trace every pixel. Skip external search for simple geometric subjects or when the supplied reference is sufficient. For logos avoid deceptive similarity. Record assumptions.
 3. Create a unique workspace in the user-approved project location: brief.json, references/, work/, review/, exports/. Use [job template](assets/job-template.json) as a starting point. Preserve existing source; never overwrite or delete outside scope. Reference files are input only. Save sequential native checkpoints (v001, v002...). Do not upload assets to the public skill repo.
 4. If resuming, read the latest checkpoint and critique log, open the latest verified native source, inspect it, and resume the earliest failed gate. Never silently revert accepted changes.
 
@@ -65,7 +66,7 @@ Name groups semantically, e.g. Background / Branch / Bird / Wing / Light / Ink. 
 
 ## Affinity execution choice
 
-Prefer native vector tools and documented SDK operations. Script precise primitives, repeated geometry, symmetry, palettes or batches; use editable curves and visual sculpting for expressive contours. Use the Script Editor only if verified and authorized. For complex bespoke path geometry, a staged, separately rendered SVG exchange is permitted as a construction aid: import into Affinity, inspect the Layers and Node panels, materially refine as needed, save native and export through Affinity. Never present the intermediate as the final Affinity deliverable or skip manual/natively scripted review. Do not turn every stroke into an enormous point cloud.
+Prefer native vector tools and documented SDK operations. For repeatable stage-by-stage curves use [native construction](references/native-construction.md) with the executable compiler. Script precise primitives, repeated geometry, symmetry, palettes or batches; use editable curves and visual sculpting for expressive contours. Use the Script Editor only if verified and authorized. For complex bespoke path geometry, a staged, separately rendered SVG exchange is permitted as a construction aid: import into Affinity, inspect the Layers and Node panels, materially refine as needed, save native and export through Affinity. Never present the intermediate as the final Affinity deliverable or skip manual/natively scripted review. Do not turn every stroke into an enormous point cloud.
 
 ## Closed-loop critique
 
@@ -81,3 +82,7 @@ Minimum one deliberate comparison revision after first composed draft (unless an
 Default: versioned native .af (or verified legacy .afdesign), final SVG(s), PNG proof on transparent and relevant backgrounds, and concise QA notes with limitations and paths. For UI icons use one asset per file and consistent viewBox. For print follow supplied colour/bleed and PDF requirements. Do not add unrequested deliverables to user project code. Run SVG preflight and review rendering in the environment where the file lives; see [QA](references/qa.md). Pure vector means no hidden bitmap, no rasterized effect, and no external dependency.
 
 If user requests only final SVG, still retain the editable working source in the authorized workspace unless instructed otherwise. In the final reply say what was actually created, where, how it was visually verified, and any blocker. Never confuse "drafted", "opened", "edited", "exported", and "accepted".
+
+## Acceptance and regression
+
+Complete the job record with the evidence fields in [job template](assets/job-template.json). Run python scripts/check-job.py job.json before claiming acceptance. A partial/blocked status is valid but is not acceptance. The tool checks required evidence and local files, not artistic quality or the truth of claimed actions. For a tracing job, record rights, landmarks, contour decisions, overlay and clean silhouette; for a tiny asset, save actual-size proof; for repeat patterns inspect a 3x3 repeat. Record exact conversion exemptions only for a genuine user-requested format-only conversion. Use [scenario testing](references/scenario-testing.md) when evaluating this skill or debugging repeated agent failures. Never invent independent trial results.
