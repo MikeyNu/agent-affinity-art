@@ -1,0 +1,521 @@
+{
+  "width": 960,
+  "height": 480,
+  "title": "Geometry calibration fixture (not an artistic benchmark)",
+  "palette": {
+    "ink": "#24334B",
+    "teal": "#1A897C",
+    "aqua": "#72D5C5",
+    "gold": "#F5BB4D",
+    "paper": "#F7F4ED"
+  },
+  "defs": [
+    {
+      "type": "linearGradient",
+      "id": "lab-teal",
+      "units": "objectBoundingBox",
+      "x1": 0,
+      "y1": 0,
+      "x2": 1,
+      "y2": 1,
+      "stops": [
+        [
+          0,
+          "aqua"
+        ],
+        [
+          1,
+          "teal"
+        ]
+      ]
+    },
+    {
+      "type": "clipPath",
+      "id": "lab-window",
+      "children": [
+        {
+          "type": "rect",
+          "name": "Lab crop",
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 190,
+          "rx": 16,
+          "fill": "black"
+        }
+      ]
+    }
+  ],
+  "stages": {
+    "geometry": [
+      {
+        "type": "rect",
+        "name": "Paper",
+        "x": 0,
+        "y": 0,
+        "width": 960,
+        "height": 480,
+        "fill": "paper"
+      },
+      {
+        "type": "rect",
+        "name": "Panel 0",
+        "x": 28,
+        "y": 26,
+        "width": 264,
+        "height": 190,
+        "rx": 18,
+        "fill": "#FFFFFF"
+      },
+      {
+        "type": "rect",
+        "name": "Panel 1",
+        "x": 348,
+        "y": 26,
+        "width": 264,
+        "height": 190,
+        "rx": 18,
+        "fill": "#FFFFFF"
+      },
+      {
+        "type": "rect",
+        "name": "Panel 2",
+        "x": 668,
+        "y": 26,
+        "width": 264,
+        "height": 190,
+        "rx": 18,
+        "fill": "#FFFFFF"
+      },
+      {
+        "type": "rect",
+        "name": "Panel 3",
+        "x": 28,
+        "y": 260,
+        "width": 264,
+        "height": 190,
+        "rx": 18,
+        "fill": "#FFFFFF"
+      },
+      {
+        "type": "rect",
+        "name": "Panel 4",
+        "x": 348,
+        "y": 260,
+        "width": 264,
+        "height": 190,
+        "rx": 18,
+        "fill": "#FFFFFF"
+      },
+      {
+        "type": "rect",
+        "name": "Panel 5",
+        "x": 668,
+        "y": 260,
+        "width": 264,
+        "height": 190,
+        "rx": 18,
+        "fill": "#FFFFFF"
+      },
+      {
+        "type": "group",
+        "name": "Smooth silhouette example",
+        "transform": [
+          1,
+          0,
+          0,
+          1,
+          40,
+          36
+        ],
+        "children": [
+          {
+            "name": "Leaf mass",
+            "fill": "url(#lab-teal)",
+            "recipe": {
+              "kind": "smooth",
+              "points": [
+                [
+                  38,
+                  144
+                ],
+                [
+                  26,
+                  92
+                ],
+                [
+                  71,
+                  49
+                ],
+                [
+                  195,
+                  22
+                ],
+                [
+                  177,
+                  105
+                ],
+                [
+                  113,
+                  153
+                ]
+              ],
+              "closed": true,
+              "corners": [
+                0,
+                3
+              ],
+              "tension": 0.95
+            }
+          },
+          {
+            "name": "Leaf vein",
+            "stroke": "#216E66",
+            "stroke_width": 4,
+            "linecap": "round",
+            "paths": [
+              [
+                [
+                  "M",
+                  38,
+                  144
+                ],
+                [
+                  "C",
+                  80,
+                  100,
+                  132,
+                  58,
+                  195,
+                  22
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "Arc calibration",
+        "transform": [
+          1,
+          0,
+          0,
+          1,
+          376,
+          36
+        ],
+        "children": [
+          {
+            "name": "Arc",
+            "stroke": "teal",
+            "stroke_width": 14,
+            "linecap": "round",
+            "recipe": {
+              "kind": "arc",
+              "center": [
+                104,
+                87
+              ],
+              "radii": [
+                82,
+                55
+              ],
+              "start": -30,
+              "sweep": 285,
+              "rotation": 23
+            }
+          },
+          {
+            "name": "Ellipse",
+            "fill": "none",
+            "stroke": "#B5C3D2",
+            "stroke_width": 1.5,
+            "recipe": {
+              "kind": "ellipse",
+              "center": [
+                104,
+                87
+              ],
+              "radii": [
+                82,
+                55
+              ],
+              "rotation": 23
+            }
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "Ribbon calibration",
+        "transform": [
+          1,
+          0,
+          0,
+          1,
+          686,
+          39
+        ],
+        "children": [
+          {
+            "name": "Ribbon",
+            "fill": "ink",
+            "recipe": {
+              "kind": "ribbon",
+              "cubic": [
+                [
+                  24,
+                  131
+                ],
+                [
+                  75,
+                  12
+                ],
+                [
+                  155,
+                  149
+                ],
+                [
+                  219,
+                  36
+                ]
+              ],
+              "widths": [
+                0,
+                14,
+                22,
+                0
+              ],
+              "samples": 16
+            }
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "Compound geometry",
+        "transform": [
+          1,
+          0,
+          0,
+          1,
+          50,
+          280
+        ],
+        "children": [
+          {
+            "name": "True hole",
+            "fill": "gold",
+            "fill_rule": "evenodd",
+            "paths": [
+              [
+                [
+                  "M",
+                  104,
+                  12
+                ],
+                [
+                  "A",
+                  74,
+                  74,
+                  0,
+                  0,
+                  1,
+                  104,
+                  160
+                ],
+                [
+                  "A",
+                  74,
+                  74,
+                  0,
+                  0,
+                  1,
+                  104,
+                  12
+                ],
+                [
+                  "Z"
+                ]
+              ],
+              [
+                [
+                  "M",
+                  104,
+                  47
+                ],
+                [
+                  "A",
+                  39,
+                  39,
+                  0,
+                  0,
+                  1,
+                  104,
+                  125
+                ],
+                [
+                  "A",
+                  39,
+                  39,
+                  0,
+                  0,
+                  1,
+                  104,
+                  47
+                ],
+                [
+                  "Z"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "Clipped planes",
+        "transform": [
+          1,
+          0,
+          0,
+          1,
+          360,
+          260
+        ],
+        "clip": "lab-window",
+        "children": [
+          {
+            "type": "rect",
+            "name": "Base plane",
+            "x": 22,
+            "y": 15,
+            "width": 220,
+            "height": 156,
+            "rx": 26,
+            "fill": "url(#lab-teal)"
+          },
+          {
+            "name": "Shadow plane",
+            "fill": "#16766E",
+            "paths": [
+              [
+                [
+                  "M",
+                  35,
+                  140
+                ],
+                [
+                  "C",
+                  95,
+                  75,
+                  178,
+                  55,
+                  258,
+                  12
+                ],
+                [
+                  "L",
+                  258,
+                  180
+                ],
+                [
+                  "L",
+                  35,
+                  180
+                ],
+                [
+                  "Z"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "Isometric shared vertices",
+        "transform": [
+          1,
+          0,
+          0,
+          1,
+          700,
+          285
+        ],
+        "children": [
+          {
+            "type": "polygon",
+            "name": "Top",
+            "fill": "#F7D47B",
+            "points": [
+              [
+                0,
+                46
+              ],
+              [
+                85,
+                0
+              ],
+              [
+                170,
+                46
+              ],
+              [
+                85,
+                92
+              ]
+            ]
+          },
+          {
+            "type": "polygon",
+            "name": "Left face",
+            "fill": "#D68E37",
+            "points": [
+              [
+                0,
+                46
+              ],
+              [
+                85,
+                92
+              ],
+              [
+                85,
+                143
+              ],
+              [
+                0,
+                97
+              ]
+            ]
+          },
+          {
+            "type": "polygon",
+            "name": "Right face",
+            "fill": "#B76D31",
+            "points": [
+              [
+                85,
+                92
+              ],
+              [
+                170,
+                46
+              ],
+              [
+                170,
+                97
+              ],
+              [
+                85,
+                143
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

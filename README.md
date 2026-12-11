@@ -1,57 +1,45 @@
-# Agent Affinity Art
+# Agent SVG Vector Art
 
-An Affinity-first, critique-driven vector illustration skill for AI agents. Version 1.2.0.
+**Version 2.0.0 | SVG-first, editor-independent**
 
-## Start here
+A practical Agent Skill for creating original professional-quality editable vector artwork directly as SVG: icons, identity marks, illustrations, mascots, organic contours, illustrated interfaces, diagrams and patterns. No proprietary graphics editor, special desktop connector or image-generation service is required. The original repository URL is retained for compatibility.
 
-Give your agent this repository URL and an art brief. Tell it to read [SKILL.md](SKILL.md) in full, follow the route table and work on the authorized desktop using Desktop Commander. A GitHub link supplies instructions, not an automatically installed plugin or permissions.
+## Start
 
-For a client supporting Agent Skills, clone this repository into a folder named agent-affinity-art in that client's supported skill directory. The root SKILL.md follows the Agent Skills format. For any other client, read it directly. Pin a revision for reproducible runs.
+Give the agent this repository and a brief. Read [SKILL.md](SKILL.md), then [START-HERE.md](START-HERE.md). Clone or fetch a pinned revision into the supported skill directory if your client supports Agent Skills. A URL is a set of instructions, not automatic installation or execution permissions.
 
-Example invocation:
+Example:
 
-> Use https://github.com/MikeyNu/agent-affinity-art. Create a cohesive set of eight 24 px outline icons for a finance app. Work in Affinity through Desktop Commander. Iterate from sketches and deliver editable native source, SVGs, previews and QA evidence.
+> Use https://github.com/MikeyNu/agent-affinity-art. Create six cohesive 24px outline icons for a school application. Build the SVGs directly, inspect professional peers and rendered drafts, revise geometry and deliver the editable SVGs plus preview and review evidence.
 
-## Why this exists
+## What makes this different
 
-A syntactically correct SVG is not necessarily good art. The skill treats visual design as a sequence of observable decisions and requires a human-style construction process, not a single vector-generation prompt. The agent must actually view, critique and revise the work.
+Start with references and art direction, then thumbnails, gesture and masses, silhouettes, major shape relationships, colour and controlled detail. Use mathematical construction to improve observed geometry, not replace drawing judgment. Compare the final isolated artwork to professionally made examples of the same kind. A valid file or attractive mockup is not artistic acceptance. Preserve rejected studies as negative controls; never use them as positive quality examples.
 
-## Contents
+## Navigation
 
-- [SKILL.md](SKILL.md): executable agent playbook and routing rules.
-- [Artist fundamentals](references/fundamentals.md): construction, gesture, composition, colour, lighting, shape design.
-- [Style routes](references/styles.md): recipes by visual language and asset category.
-- [Affinity operations](references/affinity.md): native tools, scripting and export decisions.
-- [Desktop execution](references/desktop.md): Desktop Commander, safe UI control, visual feedback, recovery.
-- [Professional visual standards](references/visual-standard.md): professional portfolio studies, creative direction, matched-scale critique, visual vetoes and independent review.
-- [Artistic audit](tests/ARTISTIC-AUDIT.md): owner-rejected studies preserved as negative calibration controls, not positive examples.
-- [Production QA](references/qa.md): scored critique, export checks and stopping rules.
-- [Practice and evaluations](references/evaluations.md): calibration tasks and failure cases.
-- [Research index](references/sources.md): source links and what they informed.
-- [Job template](assets/job-template.json): portable brief, constraints and review state.
-- [Construction fixture](assets/kingfisher-stages.svg): unapproved early study; not a quality exemplar.
-- [Native smoke script](scripts/affinity-smoke.js): small editable native-geometry test; run only in a scratch document.
-- [Windows helper](scripts/affinity-ui.ps1): probe, screenshot and guarded single UI actions.
-- [SVG preflight](scripts/validate-svg.py): dependency-free structural checks.
-- [Review sheet](scripts/review-sheet.py): optional local multi-size render with CairoSVG and Pillow.
-- [Tests](scripts/test-validate.py): automated SVG validator regression cases.
+- [SKILL.md](SKILL.md): compact operating contract.
+- [START-HERE.md](START-HERE.md): routing and quick commands.
+- [Workflow](references/workflow.md), [drawing fundamentals](references/fundamentals.md), [selective tracing](references/tracing.md).
+- [SVG mathematics](references/svg-math.md), [SVG construction and interoperability](references/svg-construction.md), [style-specific recipes](references/styles.md).
+- [Professional visual standards](references/visual-standard.md), [QA](references/qa.md), [failure cases and trial protocol](references/scenario-testing.md).
+- [Research sources](references/sources.md), [negative calibration audit](tests/ARTISTIC-AUDIT.md), [validation record](tests/VALIDATION.md).
+- [Job template](assets/job-template.json), [starter SVG](assets/starter.svg), [stage plan](assets/leaf-stage-plan.json), [geometry lab plan](assets/geometry-lab-plan.json).
+- [Geometry helpers](scripts/svg_geometry.py), [stage compiler](scripts/compile-stage.py), [route loader](scripts/load-route.py), [renderer](scripts/render-svg.py), [review sheet](scripts/review-sheet.py), [blind review pack](scripts/review-pack.py), [SVG linter](scripts/validate-svg.py), [evidence checker](scripts/check-job.py), [test runner](scripts/run-tests.py).
 
-## Status
+## Quick start (Python 3.9+)
 
-Designed against Affinity 3.3.3 SDK documentation and Affinity by Canva desktop workflows. Desktop Commander exposes filesystem and terminal tools; it is not itself an Affinity graphics API. Native scripting is beta and requires a verified connection or visible editor. No hardcoded device IDs, credentials, undocumented Affinity CLI, or UI coordinates. Read the desktop guide before touching a user document.
+    python scripts/load-route.py --route B D J
+    python scripts/compile-stage.py assets/leaf-stage-plan.json gesture work/v001
+    python scripts/compile-stage.py assets/geometry-lab-plan.json geometry work/lab
+    python scripts/validate-svg.py work/lab/geometry.svg --profile pure
+    python scripts/render-svg.py work/lab/geometry.svg work/lab/geometry.png --width 960
+    python scripts/run-tests.py
 
-This is a reusable method and toolset, not a guarantee that an agent has vision, GUI access, or professional artistic judgement. Treat the evaluations as acceptance tests, not claimed benchmark results. Keep the user's private references and project outputs outside this public repository.
+Geometry, compilation, linter and evidence checks use the Python standard library. Optional renderer/contact-sheet dependencies: CairoSVG and Pillow (Cairo native runtime may be needed), or Playwright with an already installed Chromium browser. Use an authorized installed renderer or target browser if these are unavailable. Never install packages, browser binaries or paid services without authorization. Rendering and review are required; a script is optional. View actual PNGs using the host's image inspection capability.
 
-Licence: MIT; third-party resources are linked, not redistributed.
+## Release and quality boundary
 
-## Reference tracing, native workbench and scenario QA
+The old editor-centric workflow has been retired from the current tree; Git history preserves it. The previous owner-rejected artwork is still available only for reviewer calibration. A successful synthetic test does not establish visual taste, true independent review or professional output. This release does not claim the earlier art was accepted. See the validation record for observed results and outstanding live art trials.
 
-- [Selective photographic tracing](references/tracing.md): reference selection, rights, anatomical landmark construction, contour reduction, smoothing and optical refinement.
-- [Rejected photo-assisted studies](assets/trace-studies.svg) and [reference provenance](assets/trace-studies.md). Retained for negative-control testing, not as professionally acceptable examples.
-- [Native construction workbench](references/native-construction.md), [stage compiler](scripts/compile-stage.py) and [leaf plan](assets/leaf-stage-plan.json).
-- [Scenario test protocol](references/scenario-testing.md), [validation record](tests/VALIDATION.md), [acceptance evidence checker](scripts/check-job.py) and regression tests.
-- Run python scripts/test-validate.py, python scripts/test-compile.py and python scripts/test-job.py. Use python scripts/check-job.py job.json to verify recorded acceptance evidence. A structure check is not visual approval. Version 1.2.0 requires three actually viewed professional benchmarks for new art, location-specific visual comparison, no unresolved artistic gap, exact-file hashes and independent visual approval or explicit user approval for accepted status. Review-ready is distinct from accepted. On a fresh Windows clone all 65 automated regressions passed, including 21 added visual evidence and artistic veto cases. Five previous read-only behavioral trials did not validate professional visual output. Independent blinded artistic calibration and native end-to-end art trials remain unverified. See the validation record.
-
-## One-call route packet
-
-After reading SKILL.md, for a local clone run `python scripts/load-route.py --route B D J` (bird logo example), `--native` for native curve planning, or `--trial` for evaluation. The packet includes only applicable style sections and required guides. Use `--list` for its manifest; check the end marker if the terminal truncates output. Run `python scripts/test-route.py` for loader regressions. Python 3.9+ is recommended for the complete toolset.
+MIT license. The repository contains original code/instructions and original negative fixtures; professional reference works are linked for study, not bundled or licensed for copying.

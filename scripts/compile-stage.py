@@ -1,104 +1,186 @@
 #!/usr/bin/env python3
-"""Compile planned editable line/cubic geometry to an Affinity script and SVG proof."""
-import argparse,json,math,re
+"""Compile one artist-authored stage plan to editable static SVG. Standard library."""
+import argparse
+import importlib.util
+import json
+import math
+import re
+import sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
-PALETTE={"black":"#000000","white":"#ffffff","gray":"#808080","teal":"#008080","navy":"#000080","olive":"#808000","orange":"#ffa500","maroon":"#800000","red":"#ff0000","none":"none"}
-ARITY={"M":2,"L":2,"C":6,"Z":0}
+from svg_geometry import (path_string,fmt,smooth_points,arc_commands,ellipse_cubics,curve_commands,sampled_ribbon,matrix,pt)
+
+ARITY={"M":2,"L":2,"H":1,"V":1,"C":6,"S":4,"Q":4,"T":2,"A":7,"Z":0}
+ID=re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")
+COLOR=re.compile(r"^(?:#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[A-Za-z]+|url\(#[A-Za-z_][A-Za-z0-9_.-]*\))$")
+LOCAL=re.compile(r"^url\(#([A-Za-z_][A-Za-z0-9_.-]*)\)$")
 def require(ok,msg):
     if not ok:raise ValueError(msg)
-def num(x):return type(x) in (int,float) and math.isfinite(x) and abs(x)<=100000
-def compile_stage(plan,name):
-    require(isinstance(plan,dict),"Plan must be an object")
+def num(v):
+    return type(v) in (int,float) and math.isfinite(v) and abs(v)<=1e7
+def number(v,positive=False):
+    require(num(v) and (not positive or v>0),"Invalid numeric value")
+    return fmt(v)
+def validate_commands(paths,fill):
+    require(isinstance(paths,list) and 0<len(paths)<=128,"Expected 1..128 subpaths")
+    out=[]
+    for path in paths:
+        require(isinstance(path,list) and 2<=len(path)<=8192,"Invalid subpath length")
+        for i,c in enumerate(path):
+            require(isinstance(c,list) and c and isinstance(c[0],str) and c[0] in ARITY,"Unknown path command")
+            op=c[0]
+            require(len(c)==ARITY[op]+1 and all(num(v) for v in c[1:]),"Invalid command arity/coordinates")
+            require((i==0)==(op=="M") and (op!="Z" or i==len(path)-1),"M starts and Z ends a subpath")
+            if op=="A":require(c[1]>=0 and c[2]>=0 and c[4] in (0,1) and c[5] in (0,1),"Invalid arc radius/flags")
+        require(any(c[0] not in ("M","Z") for c in path),"Path has no segment")
+        require(fill=="none" or path[-1][0]=="Z","Filled path must explicitly close")
+        out.extend(path)
+    return out
+
+def compile_stage(plan,stage):
+    require(isinstance(plan,dict),"Expected plan object")
+    require(set(plan)<= {"width","height","title","palette","defs","stages"},"Unknown top-level fields")
     w,h=plan.get("width"),plan.get("height")
-    require(num(w) and num(h) and 0<w<=16384 and 0<h<=16384,"Invalid canvas")
+    require(num(w) and num(h) and 0<w<=100000 and 0<h<=100000,"Invalid canvas dimensions")
     stages=plan.get("stages")
-    require(isinstance(stages,dict) and name in stages and re.fullmatch(r"[a-z0-9-]{1,60}",name),"Invalid stage")
-    objects=stages[name]
-    require(isinstance(objects,list) and 0<len(objects)<=256,"Invalid object count")
-    names=set()
-    root=ET.Element("svg",{"xmlns":"http://www.w3.org/2000/svg","viewBox":f"0 0 {w} {h}"})
-    group=ET.SubElement(root,"g",{"id":"stage-"+name})
-    for i,obj in enumerate(objects):
-        require(isinstance(obj,dict),"Invalid object")
-        n=obj.get("name");require(isinstance(n,str) and 0<len(n)<=100 and n not in names,"Unique semantic names required");names.add(n)
-        f,s=obj.get("fill","none"),obj.get("stroke","none")
-        require(isinstance(f,str) and isinstance(s,str) and f in PALETTE and s in PALETTE and (f!="none" or s!="none"),"Invalid fill/stroke")
-        sw=obj.get("stroke_width",0);require(num(sw) and 0<=sw<=1024 and (s=="none" or sw>0),"Invalid stroke width")
-        paths=obj.get("paths");require(isinstance(paths,list) and 0<len(paths)<=32,"Invalid subpaths")
-        for path in paths:
-            require(isinstance(path,list) and 2<=len(path)<=256,"Invalid path")
-            for j,c in enumerate(path):
-                require(isinstance(c,list) and c and isinstance(c[0],str) and c[0] in ARITY,"Invalid command")
-                require(len(c)==ARITY[c[0]]+1 and all(num(v) for v in c[1:]),"Invalid command parameters")
-                require((j==0)==(c[0]=="M") and (c[0]!="Z" or j==len(path)-1),"Invalid move/close placement")
-            require(any(c[0] in ("L","C") for c in path),"Path needs a segment")
-            require(f=="none" or path[-1][0]=="Z","Filled path must close")
-        d=" ".join(" ".join(str(v) for v in c) for path in paths for c in path)
-        node=ET.SubElement(group,"path",{"id":f"part-{i+1}","d":d,"fill":PALETTE[f],"stroke":PALETTE[s],"stroke-width":str(sw)})
-        ET.SubElement(node,"title").text=n
-    data={"width":w,"height":h,"stage":name,"objects":objects}
-    return "'use strict';\nconst PLAN = "+json.dumps(data,ensure_ascii=True,allow_nan=False,indent=2)+";\n"+NATIVE,ET.tostring(root,encoding="unicode")+"\n"
-NATIVE='''
-// Affinity SDK beta; run in verified scratch/versioned document via Script Editor.
-// Single page, origin (0,0), exact PLAN dimensions. Does NOT verify active canvas.
-const { BlendMode } = require('affinity:common');
-const { SVG11 } = require('/colours.js');
-const { Document } = require('/document.js');
-const { AddChildNodesCommandBuilder, CompoundCommandBuilder } = require('/commands.js');
-const { FillDescriptor } = require('/fills.js');
-const { CurveBuilder, PolyCurve } = require('/geometry.js');
-const { LineStyleDescriptor } = require('/linestyle.js');
-const { ContainerNodeDefinition, PolyCurveNodeDefinition } = require('/nodes.js');
-function descriptor(name) {
-  if (name === 'none') return FillDescriptor.createNone();
-  const c = SVG11[name];
-  if (c == null) throw Error('SDK colour unavailable: '+name);
-  return FillDescriptor.createSolid(c,BlendMode.Normal);
-}
-function curve(path) {
-  let x=path[0][1],y=path[0][2];
-  const b=CurveBuilder.create().beginXY(x,y);
-  for (const c of path.slice(1)) {
-    if (c[0]==='C') {
-      b.addBezierXY(...c.slice(1)); x=c[5]; y=c[6];
-    } else if (c[0]==='L') {
-      b.addBezierXY(x,y,c[1],c[2],c[1],c[2]); x=c[1]; y=c[2];
-    } else if (c[0]==='Z') b.close();
-    else throw Error('Unsupported opcode');
-  }
-  return b.createCurve();
-}
-function main() {
-  const doc=Document.current;
-  if (!doc) throw Error('Open intended scratch document.');
-  if (doc.selection.nodes.toArray().length) throw Error('Deselect first.');
-  const layer=AddChildNodesCommandBuilder.create();
-  layer.addNode(ContainerNodeDefinition.create('Stage / '+PLAN.stage));
-  const art=AddChildNodesCommandBuilder.create();
-  for (const item of PLAN.objects) {
-    const poly=PolyCurve.create();
-    for (const p of item.paths) poly.addCurve(curve(p));
-    const def=PolyCurveNodeDefinition.create(poly,
-      descriptor(item.fill || 'none'),descriptor(item.stroke || 'none'),
-      LineStyleDescriptor.createDefault(item.stroke_width || 1),FillDescriptor.createNone());
-    def.userDescription=item.name;
-    art.addNode(def);
-  }
-  doc.executeCommand(CompoundCommandBuilder.create().addCommand(layer.createCommand(true))
-    .addCommand(art.createCommand(false)).createCommand());
-}
-main();
-'''
+    require(isinstance(stages,dict) and stage in stages and re.fullmatch(r"[a-z0-9-]{1,60}",stage),"Invalid stage")
+    palette=plan.get("palette",{})
+    require(isinstance(palette,dict),"Palette must be object")
+    for k,v in palette.items():
+        require(isinstance(k,str) and isinstance(v,str) and COLOR.fullmatch(v) and not v.startswith("url("),"Invalid palette")
+    ids=set();refs=set();warnings=[];names=set();counter=0
+    def register(i):
+        require(isinstance(i,str) and ID.fullmatch(i) and i not in ids,"Duplicate/invalid SVG id: "+str(i))
+        ids.add(i);return i
+    def paint(v):
+        require(isinstance(v,str),"Invalid paint")
+        v=palette.get(v,v);require(COLOR.fullmatch(v),"Unsupported paint: "+v)
+        m=LOCAL.fullmatch(v)
+        if m:refs.add(m.group(1))
+        return v
+    def recipe(r):
+        require(isinstance(r,dict),"Invalid recipe")
+        k=r.get("kind")
+        if k=="smooth":
+            require(set(r)<= {"kind","points","closed","corners","tension"},"Unknown smooth recipe field")
+            return smooth_points(r["points"],r.get("closed",False),r.get("corners",()),r.get("tension",.85))
+        if k=="arc":
+            require(set(r)<= {"kind","center","radii","start","sweep","rotation"},"Unknown arc recipe field")
+            return arc_commands(r["center"],r["radii"],r["start"],r["sweep"],r.get("rotation",0))
+        if k=="ellipse":
+            require(set(r)<= {"kind","center","radii","rotation"},"Unknown ellipse recipe field")
+            curves=ellipse_cubics(r["center"],r["radii"],r.get("rotation",0))
+            return [cmd for i,c in enumerate(curves) for cmd in curve_commands(c,i==0)]+[["Z"]]
+        if k=="ribbon":
+            require(set(r)<= {"kind","cubic","widths","samples"},"Unknown ribbon recipe field")
+            c=r["cubic"];require(len(c)==4,"Ribbon needs four cubic points")
+            res=sampled_ribbon(c,r["widths"],r.get("samples",24));warnings.extend(res["warnings"])
+            require(not res["warnings"],"Ribbon offset diagnostics: "+"; ".join(res["warnings"]))
+            return res["commands"]
+        raise ValueError("Unknown recipe")
+    base={"type","name","id","fill","stroke","stroke_width","linecap","linejoin","opacity","clip","transform","fill_rule"}
+    extras={"group":{"children"},"path":{"paths","recipe"},"rect":{"x","y","width","height","rx","ry"},
+            "circle":{"cx","cy","r"},"ellipse":{"cx","cy","rx","ry"},"line":{"x1","y1","x2","y2"},
+            "polygon":{"points"},"polyline":{"points"},"text":{"x","y","value","font_family","font_size","font_weight","text_anchor"}}
+    def emit(parent,obj,depth=0):
+        nonlocal counter
+        require(depth<=12 and isinstance(obj,dict),"Invalid object or nesting")
+        k=obj.get("type","path");require(k in extras and set(obj)<=base|extras[k],"Unsupported object fields/type")
+        name=obj.get("name");require(isinstance(name,str) and name.strip() and len(name)<=120 and name not in names,"Unique semantic object name required")
+        names.add(name);counter+=1;require(counter<=10000,"Too many objects")
+        slug=re.sub(r"[^a-z0-9]+","-",name.lower()).strip("-") or "part"
+        id_=register(obj.get("id",f"{stage}-{slug}-{counter}"))
+        attrs={"id":id_}
+        if k!="group":
+            fill=paint(obj.get("fill","none"));stroke=paint(obj.get("stroke","none"))
+            if k=="text":require(fill!="none","Text needs visible fill")
+            require(fill!="none" or stroke!="none","Invisible object")
+            attrs.update(fill=fill,stroke=stroke)
+            sw=obj.get("stroke_width",0)
+            require(num(sw) and sw>=0 and (stroke=="none" or sw>0),"Invalid stroke width")
+            if sw:attrs["stroke-width"]=number(sw)
+        else:
+            require(not any(a in obj for a in ("fill","stroke","stroke_width","fill_rule","linecap","linejoin")),"Group paint must be specified on children")
+        for key,allowed,svg in (("linecap",{"butt","round","square"},"stroke-linecap"),("linejoin",{"miter","round","bevel"},"stroke-linejoin"),("fill_rule",{"nonzero","evenodd"},"fill-rule")):
+            if key in obj:require(obj[key] in allowed,"Invalid "+key);attrs[svg]=obj[key]
+        if "opacity" in obj:require(num(obj["opacity"]) and 0<=obj["opacity"]<=1,"Invalid opacity");attrs["opacity"]=number(obj["opacity"])
+        if "clip" in obj:
+            clip=obj["clip"];require(isinstance(clip,str) and ID.fullmatch(clip),"Invalid clip ID");refs.add(clip);attrs["clip-path"]=f"url(#{clip})"
+        if "transform" in obj:attrs["transform"]="matrix("+" ".join(fmt(x) for x in matrix(obj["transform"]))+")"
+        if k=="group":
+            node=ET.SubElement(parent,"g",attrs);children=obj.get("children")
+            require(isinstance(children,list) and bool(children),"Group has no children")
+            for child in children:emit(node,child,depth+1)
+            return
+        if k=="path":
+            require(("paths" in obj)!=("recipe" in obj),"Choose explicit paths or one recipe")
+            paths=obj.get("paths") if "paths" in obj else [recipe(obj["recipe"])]
+            attrs["d"]=path_string(validate_commands(paths,attrs["fill"]))
+        elif k in ("rect","circle","ellipse","line"):
+            required={"rect":("x","y","width","height"),"circle":("cx","cy","r"),"ellipse":("cx","cy","rx","ry"),"line":("x1","y1","x2","y2")}[k]
+            for a in required:attrs[a]=number(obj[a],a in ("width","height","r","rx","ry"))
+            if k=="rect":
+                for a in ("rx","ry"):
+                    if a in obj:require(num(obj[a]) and obj[a]>=0,"Invalid corner radius");attrs[a]=number(obj[a])
+            if k=="line":require(attrs["stroke"]!="none","Line requires stroke")
+        elif k in ("polygon","polyline"):
+            points=list(map(pt,obj["points"]));require(len(points)>=(3 if k=="polygon" else 2) and len(points)<=4096,"Invalid point count")
+            attrs["points"]=" ".join(f"{fmt(x)},{fmt(y)}" for x,y in points)
+            if k=="polyline":require(attrs["fill"]=="none","Use polygon for closed fill")
+        elif k=="text":
+            attrs["x"]=number(obj["x"]);attrs["y"]=number(obj["y"]);attrs["font-size"]=number(obj["font_size"],True)
+            fam=obj.get("font_family","sans-serif");require(isinstance(fam,str) and len(fam)<=120 and re.fullmatch(r"[A-Za-z0-9 ,_-]+",fam),"Invalid font family")
+            attrs["font-family"]=fam
+            weight=str(obj.get("font_weight",400));require(weight in {"normal","bold",*[str(i) for i in range(100,1000,100)]},"Invalid font weight");attrs["font-weight"]=weight
+            anchor=obj.get("text_anchor","start");require(anchor in {"start","middle","end"},"Invalid text anchor");attrs["text-anchor"]=anchor
+        node=ET.SubElement(parent,k,attrs)
+        if k=="text":
+            val=obj["value"];require(isinstance(val,str) and len(val)<=2000,"Invalid text value");node.text=val
+    root=ET.Element("svg",{"xmlns":"http://www.w3.org/2000/svg","width":fmt(w),"height":fmt(h),"viewBox":f"0 0 {fmt(w)} {fmt(h)}"})
+    title=plan.get("title",stage+" vector construction");require(isinstance(title,str),"Invalid title")
+    ET.SubElement(root,"title").text=title
+    defs=ET.SubElement(root,"defs")
+    ds=plan.get("defs",[]);require(isinstance(ds,list) and len(ds)<=256,"Invalid definitions")
+    for d in ds:
+        require(isinstance(d,dict),"Invalid definition");kind=d.get("type");id_=register(d.get("id"))
+        if kind in ("linearGradient","radialGradient"):
+            keys=("x1","y1","x2","y2") if kind=="linearGradient" else ("cx","cy","r","fx","fy")
+            require(set(d)<= {"type","id","units","stops",*keys},"Unknown gradient field")
+            units=d.get("units","objectBoundingBox");require(units in ("objectBoundingBox","userSpaceOnUse"),"Invalid gradient units")
+            a={"id":id_,"gradientUnits":units}
+            for k in keys:
+                if k in d:a[k]=number(d[k],k=="r")
+            n=ET.SubElement(defs,kind,a);stops=d.get("stops");require(isinstance(stops,list) and 2<=len(stops)<=128,"Invalid stops")
+            last=-1
+            for st in stops:
+                require(isinstance(st,list) and len(st) in (2,3) and num(st[0]) and last<=st[0]<=1 and st[0]>=0,"Invalid stop order/offset")
+                last=st[0];col=paint(st[1]);require(not col.startswith("url(") and col!="none","Gradient stop needs color")
+                a={"offset":number(st[0]),"stop-color":col}
+                if len(st)==3:require(num(st[2]) and 0<=st[2]<=1,"Invalid stop opacity");a["stop-opacity"]=number(st[2])
+                ET.SubElement(n,"stop",a)
+        elif kind=="clipPath":
+            require(set(d)<= {"type","id","children","units"},"Invalid clip definition")
+            units=d.get("units","userSpaceOnUse");require(units in ("userSpaceOnUse","objectBoundingBox"),"Invalid clip units")
+            n=ET.SubElement(defs,kind,{"id":id_,"clipPathUnits":units})
+            children=d.get("children");require(isinstance(children,list) and children,"Clip needs geometry")
+            for child in children:emit(n,child)
+        else:raise ValueError("Unsupported definition")
+    if not len(defs):root.remove(defs)
+    group=ET.SubElement(root,"g",{"id":register("stage-"+stage)})
+    objects=stages[stage];require(isinstance(objects,list) and objects,"Stage needs objects")
+    for obj in objects:emit(group,obj)
+    require(refs<=ids,"Unresolved local reference: "+", ".join(sorted(refs-ids)))
+    ET.indent(root,space="  ")
+    return ET.tostring(root,encoding="unicode")+"\n"
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("plan",type=Path);p.add_argument("stage");p.add_argument("out",type=Path);a=p.parse_args()
     try:
-        js,svg=compile_stage(json.loads(a.plan.read_text(encoding="utf-8-sig")),a.stage)
-        a.out.mkdir(parents=True,exist_ok=True)
-        j=a.out/(a.stage+".js");s=a.out/(a.stage+".svg")
-        require(not j.exists() and not s.exists(),"Refusing overwrite; use new version")
-        j.write_text(js,encoding="utf-8");s.write_text(svg,encoding="utf-8")
-    except (ValueError,OSError) as exc:p.error(str(exc))
-    print("Native script:",j,"\nIndependent geometry proof:",s)
-    print("Inspect proof, run script inside verified Affinity document, refine and save.")
+        s=compile_stage(json.loads(a.plan.read_text(encoding="utf-8-sig")),a.stage)
+        a.out.mkdir(parents=True,exist_ok=True);path=a.out/(a.stage+".svg")
+        require(not path.exists(),"Refusing overwrite; use a new stage/version")
+        path.write_text(s,encoding="utf-8")
+        print("Saved editable SVG:",path)
+        print("Render and actually inspect the stage before proceeding.")
+    except (ValueError,KeyError,TypeError,OSError) as exc:p.error(str(exc))
 if __name__=="__main__":main()

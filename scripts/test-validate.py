@@ -27,6 +27,12 @@ class Tests(unittest.TestCase):
     def test_resolved(self): self.check(BASE.format('<defs><linearGradient id="a"/></defs><rect fill="url(#a)"/>'))
     def test_icon_text(self): self.check(BASE.format('<text>Hi</text>'),True,profile="icon")
     def test_empty_path(self): self.check(BASE.format('<path/>'),True)
+    def test_bad_path_arity(self): self.check(BASE.format('<path d="M1 2C3 4 5 6"/>'),True)
+    def test_compact_arc(self): self.check(BASE.format('<path d="M2 2A4 4 0 0110 10"/>'))
+    def test_bad_arc_flags(self): self.check(BASE.format('<path d="M2 2A4 4 0 2 0 10 10"/>'),True)
+    def test_relative_repeat(self): self.check(BASE.format('<path d="m1 2 3 4l1-2.5z"/>'))
+    def test_trailing_comma(self): self.check(BASE.format('<path d="M1 2,"/>'),True)
+    def test_no_moveto(self): self.check(BASE.format('<path d="L1 2"/>'),True)
     def test_demo(self):
         errors,_=validator.lint(Path(__file__).resolve().parents[1]/"assets/kingfisher-stages.svg")
         self.assertEqual(errors,[])

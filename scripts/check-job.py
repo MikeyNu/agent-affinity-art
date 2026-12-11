@@ -1,190 +1,176 @@
 #!/usr/bin/env python3
-"""Validate a job's claimed acceptance evidence, not the art itself."""
-import argparse
-import hashlib
-import re
-import json
-import math
+"""Check claimed SVG acceptance record, file hashes and local evidence. Not an art judge."""
+import argparse,hashlib,importlib.util,json,math,re
 from pathlib import Path
-
-STAGES=("brief","thumbnails","gesture","silhouette","vector","colour","finish","revision","export")
-CRITERIA=("brief","composition","construction","silhouette","colour","line_style","craft","production")
-
-def filled(x):
-    return isinstance(x,str) and bool(x.strip())
-
-def check_job(job, root=None):
-    errors=[]
-    def require(ok, msg):
-        if not ok: errors.append(msg)
-    def artifact(p):
-        if not filled(p): return False
-        if root is None: return True  # Synthetic tests only, never evidence of file existence.
-        candidate=Path(p)
-        if not candidate.is_absolute(): candidate=root/candidate
-        try:
-            return candidate.resolve().is_relative_to(root.resolve()) and candidate.is_file() and candidate.stat().st_size>0
-        except (OSError,ValueError): return False
-    if not isinstance(job,dict): return ["Job must be an object"]
-    accept=job.get("acceptance",{})
-    if not isinstance(accept,dict): return ["Invalid acceptance record"]
-    status=accept.get("status","not-reviewed")
-    require(status in {"not-reviewed","blocked","partial","rejected","review-ready","accepted"},"Unknown acceptance status")
-    if status not in {"review-ready","accepted"}: return errors
-    env=job.get("environment",{})
-    proof=job.get("evidence",{})
-    deliver=job.get("deliverables",{})
-    require(isinstance(env,dict) and isinstance(proof,dict) and isinstance(deliver,dict),"Missing environment/evidence/deliverables object")
-    if not all(isinstance(x,dict) for x in (env,proof,deliver)):return errors
-    require(env.get("execution_route") in {"native-sdk","gui","svg-import-native"},"No verified native execution route")
-    require(filled(env.get("affinity_version")),"Missing actual Affinity version")
-    require(bool(env.get("capability_evidence")),"Missing capability evidence")
-    require(proof.get("native_reopened") is True and proof.get("editable_objects_verified") is True,"Native reopen/editability not verified")
-    require(artifact(proof.get("native_file")),"Missing native artifact")
-    require(str(proof.get("native_file","")).lower().endswith((".af",".afdesign")),"Native extension required")
-    require(artifact(proof.get("native_preview")) and artifact(proof.get("independent_preview")),"Missing native/independent render")
-    require(proof.get("renderer_match") is True,"Renderer parity not verified")
-    if deliver.get("svg",True):
-        require(artifact(proof.get("svg_file")),"Missing SVG")
-        require(proof.get("svg_preflight") is True,"SVG preflight failed or not run")
-        if deliver.get("pure_vector",True): require(proof.get("pure_vector_verified") is True,"Pure vector not verified")
-    checkpoints=job.get("checkpoints",[])
-    require(isinstance(checkpoints,list),"Invalid checkpoints")
-    if isinstance(checkpoints,list):
-        stages=[]
-        for item in checkpoints:
-            if not isinstance(item,dict): require(False,"Invalid checkpoint");continue
+STAGES=("brief","thumbnails","gesture","silhouette","geometry","colour","finish","revision","export")
+CRITERIA=("brief","concept","composition","construction","silhouette","shape_relationships","colour","line_style","craft","production")
+HASH=re.compile(r"^[0-9a-f]{64}$")
+def filled(v):return isinstance(v,str) and bool(v.strip())
+def digest(path):
+    h=hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for chunk in iter(lambda:f.read(1048576),b""):h.update(chunk)
+    return h.hexdigest()
+def bundle_hash(outputs):
+    """Order-independent exact manifest; both SVG and preview digests included."""
+    rows=[{k:o[k] for k in ("svg","preview","svg_sha256","preview_sha256","viewbox","profile")} for o in outputs]
+    rows.sort(key=lambda o:o["svg"])
+    return hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode()).hexdigest()
+def safe_path(root,p):
+    if not filled(p) or Path(p).is_absolute():return None
+    try:
+        q=(root/Path(p)).resolve()
+        if q.is_relative_to(root.resolve()) and q.is_file() and q.stat().st_size>0:return q
+    except (ValueError,OSError):pass
+    return None
+def linter():
+    spec=importlib.util.spec_from_file_location("validator",Path(__file__).with_name("validate-svg.py"));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+def check_job(job,root):
+    root=Path(root);errors=[]
+    def req(ok,msg):
+        if not ok:errors.append(msg)
+    def art(p):return safe_path(root,p) is not None
+    if not isinstance(job,dict):return ["Job must be object"]
+    a=job.get("acceptance",{})
+    if not isinstance(a,dict):return ["Invalid acceptance object"]
+    status=a.get("status")
+    if status not in {"not-reviewed","partial","blocked","rejected","review-ready","accepted"}:return ["Unknown acceptance status"]
+    if status not in {"review-ready","accepted"}:return []
+    req(job.get("schema_version")==2,"Expected SVG-first schema_version 2")
+    scope=job.get("scope")
+    req(scope in {"original","recreation","local-repair","exact-conversion"},"Unknown scope")
+    preserve=scope in {"local-repair","exact-conversion"}
+    evidence=job.get("evidence",{});visual=job.get("visual_review",{})
+    if not isinstance(evidence,dict) or not isinstance(visual,dict):return errors+["Missing evidence/visual_review"]
+    outputs=job.get("outputs")
+    req(isinstance(outputs,list) and bool(outputs),"No deliverable SVGs")
+    bundle=None;seen=set();previews=set();valid_rows=True
+    validator=linter()
+    if isinstance(outputs,list):
+        for o in outputs:
+            if not isinstance(o,dict):req(False,"Invalid output row");valid_rows=False;continue
+            p=o.get("svg");pr=o.get("preview");vb=o.get("viewbox");profile=o.get("profile")
+            f=safe_path(root,p);q=safe_path(root,pr)
+            req(f is not None and str(p).lower().endswith(".svg"),"Missing SVG output")
+            req(q is not None and str(pr).lower().endswith(".png"),"Missing PNG preview")
+            if q is not None:
+                try:
+                    with q.open("rb") as stream:req(stream.read(8)==b"\x89PNG\r\n\x1a\n","Preview not PNG")
+                except OSError:req(False,"Preview unreadable")
+            req(f is not None and f not in seen,"Duplicate SVG output")
+            req(q is not None and q not in previews,"Duplicate output preview")
+            seen.add(f);previews.add(q)
+            good_vb=isinstance(vb,list) and len(vb)==4 and all(type(v) in (int,float) and math.isfinite(v) for v in vb) and min(vb[2:])>0
+            req(good_vb,"Invalid expected viewBox")
+            req(profile in {"pure","icon"},"Unsupported final profile; pure vector only")
+            if f and good_vb and profile in {"pure","icon"}:
+                issues,_=validator.lint(f,profile,vb)
+                req(not issues,"SVG lint failed: "+"; ".join(issues))
+            for path,key,label in ((f,"svg_sha256","SVG"),(q,"preview_sha256","Preview")):
+                value=o.get(key);good=isinstance(value,str) and HASH.fullmatch(value)
+                req(good,label+" hash missing")
+                if path and good:req(digest(path)==value,label+" review is stale: SHA-256 mismatch")
+            req(o.get("target_render_verified") is True,"Target renderer inspection missing")
+            if not all(k in o for k in ("svg","preview","svg_sha256","preview_sha256","viewbox","profile")):valid_rows=False
+        if outputs and valid_rows:
+            try:bundle=bundle_hash(outputs)
+            except (KeyError,TypeError,ValueError):req(False,"Bundle manifest invalid")
+    req(art(evidence.get("target_size_preview")),"Missing actual-size proof")
+    if preserve:
+        req(art(evidence.get("approved_source")) and art(evidence.get("scope_comparison")) and evidence.get("scope_preserved") is True,"Approved-source preservation evidence missing")
+    stages=job.get("checkpoints",[])
+    req(isinstance(stages,list),"Invalid checkpoints")
+    if isinstance(stages,list):
+        passed=[]
+        for item in stages:
+            if not isinstance(item,dict):req(False,"Invalid stage record");continue
             if item.get("decision")=="pass":
-                stages.append(item.get("stage"))
-                require(artifact(item.get("artifact")),"Missing checkpoint artifact")
-                require(filled(item.get("observation")),"Missing observed checkpoint review")
+                passed.append(item.get("stage"))
+                req(art(item.get("artifact")) and filled(item.get("observation")),"Missing stage proof/observation")
+        mandatory=("brief","revision","export") if scope=="local-repair" else ("brief","export") if scope=="exact-conversion" else STAGES
         last=-1
-        for stage in STAGES:
-            # For exact format-only conversion, explicit user-approved exemption and reason required.
-            if proof.get("exact_conversion") is True and filled(proof.get("conversion_reason")) and stage in {"thumbnails","gesture","colour","finish","revision"}:continue
-            try: idx=stages.index(stage,last+1)
-            except ValueError: require(False,"Missing/out-of-order passed stage: "+stage);continue
-            last=idx
+        for name in mandatory:
+            try:last=passed.index(name,last+1)
+            except ValueError:req(False,"Missing/out-of-order passed stage: "+name)
     if job.get("reference_assisted") is True:
-        refs=job.get("reference_records",[])
-        require(isinstance(refs,list) and len(refs)>0,"Missing reference records")
+        refs=job.get("reference_records")
+        req(isinstance(refs,list) and bool(refs),"Missing reference records")
+        if isinstance(refs,list):
+            for r in refs:req(isinstance(r,dict) and all(filled(r.get(k)) for k in ("source","creator","rights","rationale")) and r.get("adaptation_allowed") is True,"Unverified tracing rights")
+        for name in ("landmarks","contour_decisions","overlay","silhouette"):req(art(evidence.get(name)),"Missing tracing proof: "+name)
+    if scope!="exact-conversion":
+        rev=job.get("critique_log",[])
+        req(isinstance(rev,list) and any(isinstance(x,dict) and art(x.get("before")) and art(x.get("after")) and x.get("before")!=x.get("after") and all(filled(x.get(k)) for k in ("location","defect","fix","comparison")) for x in rev),"Missing observed comparison revision")
+    req(not a.get("blockers"),"Unresolved blockers");req(not a.get("major_defects"),"Unresolved major defects")
+    scores=a.get("scores",{});notes=a.get("score_evidence",{});na=a.get("not_applicable",{})
+    req(isinstance(scores,dict) and isinstance(notes,dict) and isinstance(na,dict),"Invalid rubric")
+    values=[]
+    if all(isinstance(x,dict) for x in (scores,notes,na)):
+        for k in CRITERIA:
+            if k not in {"brief","craft","production","construction","silhouette","shape_relationships","composition","concept","line_style"} and filled(na.get(k)):continue
+            if preserve and k=="concept" and filled(na.get(k)):continue
+            s=scores.get(k);ok=type(s) in (int,float) and math.isfinite(s) and 3<=s<=4
+            req(ok,"Missing/failed score: "+k);req(filled(notes.get(k)),"Missing observed score evidence: "+k)
+            if ok:values.append(s)
+        req(bool(values) and sum(values)/len(values)>=3.5,"Mean score below 3.5")
+    author=visual.get("author")
+    req(filled(author) and filled(visual.get("creative_premise")),"Missing author/premise")
+    req(visual.get("verdict")=="review-ready","Author verdict not review-ready")
+    req(visual.get("professional_gap") is False,"Unresolved/unassessed professional-quality gap")
+    req(visual.get("generic_clip_art") is False,"Generic clip-art quality not ruled out")
+    req(art(visual.get("comparison_sheet")) and art(visual.get("author_report")),"Missing visual comparison/author report")
+    if not preserve:
+        refs=visual.get("benchmarks");req(isinstance(refs,list) and len(refs)>=3,"At least three viewed professional references required")
+        sources=set()
         if isinstance(refs,list):
             for r in refs:
-                require(isinstance(r,dict) and all(filled(r.get(k)) for k in ("source","creator","rights","rationale")) and r.get("adaptation_allowed") is True,"Unverified tracing rights or missing reference rationale")
-        for field in ("landmarks","contour_decisions","overlay","silhouette_without_reference"):
-            require(artifact(proof.get(field)),"Missing tracing proof: "+field)
-    if not (proof.get("exact_conversion") is True and filled(proof.get("conversion_reason"))):
-        revisions=job.get("critique_log",[])
-        require(isinstance(revisions,list) and any(isinstance(r,dict) and artifact(r.get("before")) and artifact(r.get("after")) and filled(r.get("defect")) and filled(r.get("fix")) and filled(r.get("comparison")) for r in revisions),"Missing observed comparison revision")
-    require(artifact(proof.get("target_size_preview")),"Missing actual-size proof")
-    # This gate verifies the existence and consistency of a visual review record.
-    # It cannot evaluate the image, the honesty of observations, or aesthetic merit.
-    visual=job.get("visual_review")
-    if not isinstance(visual,dict):
-        require(False,"Missing mandatory visual review")
-    else:
-        author=visual.get("author")
-        require(filled(author),"Missing artwork author/review identity")
-        require(visual.get("verdict")=="review-ready","Author visual verdict must be review-ready")
-        require(visual.get("professional_gap") is False,"Unresolved or unassessed professional-quality gap")
-        require(visual.get("generic_clip_art") is False,"Generic clip-art quality not ruled out")
-        require(filled(visual.get("creative_premise")),"Missing creative premise")
-        require(artifact(visual.get("isolated_preview")),"Missing isolated artwork preview")
-        require(artifact(visual.get("comparison_sheet")),"Missing matched-scale benchmark comparison")
-        require(artifact(visual.get("author_report")),"Missing observed author visual critique")
-        expected=proof.get("svg_file") if deliver.get("svg",True) else proof.get("native_file")
-        require(filled(expected) and visual.get("candidate_file")==expected,"Review must identify final deliverable")
-        digest=visual.get("candidate_sha256")
-        preview_digest=visual.get("preview_sha256")
-        for file,d,label in ((expected,digest,"Candidate"),(visual.get("isolated_preview"),preview_digest,"Preview")):
-            valid_digest=isinstance(d,str) and bool(re.fullmatch(r"[0-9a-f]{64}",d))
-            require(valid_digest,label+" SHA-256 missing or malformed")
-            if root is not None and valid_digest and artifact(file):
-                try:
-                    candidate=(root/Path(file)).resolve()
-                    with candidate.open("rb") as stream:
-                        h=hashlib.sha256()
-                        for chunk in iter(lambda:stream.read(1048576),b""):h.update(chunk)
-                    require(h.hexdigest()==d,label+" review is stale: SHA-256 mismatch")
-                except (OSError,ValueError):require(False,label+" digest could not be verified")
-        exact=proof.get("exact_conversion") is True and filled(proof.get("conversion_reason"))
-        if exact:
-            require(artifact(visual.get("approved_reference")),"Missing approved source for exact conversion")
-        else:
-            refs=visual.get("benchmarks")
-            require(isinstance(refs,list) and len(refs)>=3,"At least three viewed professional references required")
-            if isinstance(refs,list):
-                sources=set()
-                for r in refs:
-                    if not isinstance(r,dict):
-                        require(False,"Invalid benchmark record");continue
-                    require(all(filled(r.get(k)) for k in ("source","creator","observation","transfer","relevance")),"Incomplete visual benchmark observation")
-                    require(r.get("viewed") is True and artifact(r.get("viewing_record")),"Benchmark viewing not evidenced")
-                    if filled(r.get("source")):sources.add(r["source"].strip())
-                require(len(sources)>=3,"Three distinct professional references required")
-        observations=visual.get("comparisons")
-        require(isinstance(observations,list) and bool(observations),"Missing location-specific visual comparisons")
-        observed=set()
-        if isinstance(observations,list):
-            for c in observations:
-                if not isinstance(c,dict):
-                    require(False,"Invalid visual comparison");continue
-                require(all(filled(c.get(k)) for k in ("dimension","location","candidate","benchmark","effect","resolution")),"Ungrounded visual comparison")
-                require(c.get("outcome")=="meets","Unresolved visual comparison gap")
-                if filled(c.get("dimension")):observed.add(c["dimension"])
-        mandatory={"fidelity","craft"} if exact else {"concept","construction","shape_relationships","composition","style"}
-        require(mandatory.issubset(observed),"Missing visual comparison dimensions: "+", ".join(sorted(mandatory-observed)))
-        decision=visual.get("user_decision")
-        require(isinstance(decision,dict),"Missing explicit latest user decision record")
-        user_approved=False
-        if isinstance(decision,dict):
-            choice=decision.get("decision")
-            require(choice in {"not-reviewed","approved","rejected"},"Unknown user decision")
-            require(choice!="rejected","User rejection vetoes acceptance and review-ready")
-            if choice=="approved":
-                user_approved=(decision.get("candidate_sha256")==digest and artifact(decision.get("evidence")))
-                require(user_approved,"User approval must evidence this exact candidate")
-        peer=visual.get("independent_review")
-        # A negative independent review also blocks review-ready; it may not be silently ignored.
-        if isinstance(peer,dict) and peer.get("verdict")=="rejected":
-            require(False,"Independent reviewer rejected candidate")
-        if status=="accepted" and not user_approved:
-            require(isinstance(peer,dict),"Accepted requires independent visual review or explicit user approval")
-            if isinstance(peer,dict):
-                require(filled(peer.get("reviewer")) and peer.get("reviewer")!=author,"Self-review cannot certify acceptance")
-                require(peer.get("kind") in {"human","fresh-vision-agent"},"Invalid independent review route")
-                require(peer.get("verdict")=="approved","Independent visual approval missing")
-                require(peer.get("candidate_sha256")==digest and peer.get("preview_sha256")==preview_digest,"Independent review is stale")
-                require(peer.get("actual_images_viewed") is True and peer.get("benchmarks_viewed") is True,"Independent visual comparison not verified")
-                require(artifact(peer.get("report")),"Missing independent visual report")
-                if peer.get("kind")=="fresh-vision-agent":
-                    require(peer.get("calibration_passed") is True and artifact(peer.get("calibration_report")),"Vision reviewer calibration not evidenced")
-
-    require(not accept.get("blockers"),"Unresolved blockers")
-    require(not accept.get("major_defects"),"Unresolved major defects")
-    scores=accept.get("scores",{})
-    na=accept.get("not_applicable",{})
-    require(isinstance(scores,dict) and isinstance(na,dict),"Invalid scores")
-    valid=[]
-    if isinstance(scores,dict) and isinstance(na,dict):
-        for key in CRITERIA:
-            if key not in ("brief","craft","production") and filled(na.get(key)):continue
-            s=scores.get(key)
-            ok=type(s) in (int,float) and math.isfinite(s) and 3<=s<=4
-            require(ok,"Missing/failed score: "+key)
-            if ok:valid.append(s)
-        require(bool(valid) and sum(valid)/len(valid)>=3.5,"Mean score below 3.5")
+                if not isinstance(r,dict):req(False,"Invalid benchmark");continue
+                req(all(filled(r.get(k)) for k in ("source","creator","observation","transfer","relevance")),"Incomplete benchmark observation")
+                req(r.get("viewed") is True and art(r.get("viewing_record")),"Benchmark viewing not evidenced")
+                if filled(r.get("source")):sources.add(r["source"].strip())
+        req(len(sources)>=3,"Three distinct references required")
+    comp=visual.get("comparisons")
+    req(isinstance(comp,list) and bool(comp),"Missing location-specific comparisons")
+    observed=set()
+    if isinstance(comp,list):
+        for c in comp:
+            if not isinstance(c,dict):req(False,"Invalid comparison");continue
+            req(all(filled(c.get(k)) for k in ("dimension","location","candidate","benchmark","effect","resolution")),"Ungrounded visual comparison")
+            req(c.get("outcome")=="meets","Unresolved visual comparison gap")
+            if filled(c.get("dimension")):observed.add(c["dimension"])
+    mandatory={"fidelity","craft"} if preserve else {"concept","construction","shape_relationships","composition","style"}
+    req(mandatory<=observed,"Missing comparison dimensions: "+", ".join(sorted(mandatory-observed)))
+    u=visual.get("user_decision");approved=False
+    req(isinstance(u,dict),"Missing latest user decision")
+    if isinstance(u,dict):
+        choice=u.get("decision")
+        req(choice in {"not-reviewed","approved","rejected"},"Invalid user decision")
+        req(choice!="rejected","User rejection vetoes approval")
+        if choice=="approved":
+            approved=bundle is not None and u.get("bundle_sha256")==bundle and art(u.get("evidence"))
+            req(approved,"User approval must evidence exact bundle")
+    peer=visual.get("independent_review")
+    if isinstance(peer,dict) and peer.get("verdict")=="rejected":req(False,"Independent reviewer rejected candidate")
+    if status=="accepted" and not approved:
+        req(isinstance(peer,dict),"Accepted requires independent review or exact user approval")
+        if isinstance(peer,dict):
+            req(filled(peer.get("reviewer")) and peer.get("reviewer")!=author,"Self-review cannot certify acceptance")
+            req(peer.get("kind") in {"human","fresh-vision-agent"},"Invalid review route")
+            req(peer.get("verdict")=="approved","Independent visual approval missing")
+            req(bundle is not None and peer.get("bundle_sha256")==bundle,"Independent review is stale")
+            req(peer.get("actual_images_viewed") is True and peer.get("benchmarks_viewed") is True,"Independent visual comparison not verified")
+            req(art(peer.get("report")),"Missing independent visual report")
+            if peer.get("kind")=="fresh-vision-agent":req(peer.get("calibration_passed") is True and art(peer.get("calibration_report")),"Vision reviewer calibration not evidenced")
     return errors
-
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("job",type=Path)
-    a=p.parse_args()
-    try: job=json.loads(a.job.read_text(encoding="utf-8-sig")); errors=check_job(job,a.job.resolve().parent)
-    except (OSError,ValueError) as exc: p.error(str(exc))
-    for e in errors: print("FAIL:",e)
-    status=job.get("acceptance",{}).get("status") if isinstance(job,dict) and isinstance(job.get("acceptance",{}),dict) else "invalid"
-    print(("FAIL" if errors else "PASS")+" evidence structure; claimed status: "+str(status))
-    print("This is an evidence-record integrity check, not an artistic review, authenticated approval, or proof of genuine tool actions.")
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("job",type=Path);p.add_argument("--hash-bundle",action="store_true");a=p.parse_args()
+    try:
+        j=json.loads(a.job.read_text(encoding="utf-8-sig"))
+        if a.hash_bundle:print(bundle_hash(j["outputs"]));return 0
+        errors=check_job(j,a.job.resolve().parent)
+    except (ValueError,TypeError,KeyError,OSError) as exc:p.error(str(exc))
+    for e in errors:print("FAIL:",e)
+    print(("FAIL" if errors else "PASS")+" evidence record; claimed status: "+str(j.get("acceptance",{}).get("status")))
+    print("Not artistic approval or authentication of reviewer claims.")
     return int(bool(errors))
-if __name__=="__main__": raise SystemExit(main())
+if __name__=="__main__":raise SystemExit(main())

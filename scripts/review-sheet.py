@@ -14,7 +14,7 @@ def main():
     p.add_argument("--sizes",type=int,nargs="+",default=[16,24,48,256])
     p.add_argument("--backgrounds",nargs="+",choices=["white","dark","gray"],default=["white","dark"])
     a=p.parse_args()
-    if any(s<8 or s>1024 for s in a.sizes) or len(a.sizes)>8 or len(a.backgrounds)>3:
+    if not a.sizes or not a.backgrounds or any(s<8 or s>1024 for s in a.sizes) or len(a.sizes)>8 or len(a.backgrounds)>3:
         p.error("Use 1-8 sizes from 8 to 1024 px, up to three backgrounds")
     if a.output.suffix.lower()!=".png" or a.output.exists():
         p.error("Use a new .png output path; no overwrite")

@@ -1,5 +1,3 @@
-# Repository agent rules
+# Repository instructions
 
-For vector design work, read [SKILL.md](SKILL.md) first, then its required references. Do not treat the repository as a destination for client artwork. Preserve user files, maintain versioned checkpoints, report blockers truthfully, and never claim Affinity execution or visual QA without evidence.
-
-For changes to this skill: preserve the root entry point and relative links, keep the main skill concise, test scripts and update research links/compatibility notes. Do not add credentials, client artwork, proprietary reference downloads, or unverified native API calls. Native smoke tests must be performed in disposable documents only. Never weaken security settings to make automation work.
+Read [SKILL.md](SKILL.md) first. This is an SVG-first skill, not an application integration. Use the smallest relevant route packet and actual visible reference/render evidence. Never fake visual inspection, review identity, file writes, approvals or performance results. Never publish customer artwork, private references, tokens or fonts to this public repository. Preserve previous approved versions, reject weak artwork rather than self-certify, and use local versioned job folders. For changes to the skill, preserve the root skill contract, test all helpers, update the validation log and keep historical negative controls unchanged. Git history retains previous versions. Do not resurrect proprietary editor or desktop-tool requirements.

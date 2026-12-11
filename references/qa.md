@@ -1,58 +1,24 @@
-# Quality assurance, iterative critique and export
+# Visual QA and delivery
 
-## Separate technical checks from artistic judgment
+## Distinguish gates
+Technical PASS means static SVG source passes defined checks and renders. It does not mean artistic quality. The author can mark partial/rejected/blocked or review-ready. Accepted also requires calibrated independent visual approval or actual user approval. A rejected candidate never becomes accepted because of an average score. Review-ready is not proof of professional quality.
 
-Read [professional visual standards](visual-standard.md) before judging art. Inspect comparable, actually viewed professional works and the candidate as an isolated image at matched scale. The owner's rejection of earlier SVGs is a negative control. Do not use those studies as positive quality examples.
+## Technical checks
+Run scripts/validate-svg.py on every deliverable. Verify positive viewBox, expected dimensions and aspect, unique IDs, no dangling local references, no embedded images, no remote dependencies, valid path grammar, no unsafe elements or event handlers. Linter checks a defined static subset, not a security sanitizer; use trusted sources and no network during render. Check root width/height in requested units separately; viewBox coordinate scale may differ while same visual dimensions. Use pure profile for vector art, icon for portable no-text/no-filter icons; only explicitly authorized hybrid may include raster. Text, masks and filter effects may differ in renderers; prefer explicit geometry for portable files. For inline icon sets use unique ID namespace; check theme/inherited currentColor, stroke widths, miter bounds and small holes. For print check color profile, dimensions and actual print pipeline. For app art verify target renderer, actual fonts and text width. Do not share font files.
 
-## Observe, diagnose, repair
+## Visual proof
+Render actual stage and final SVG(s). Inspect whole art at matched scale to comparable professional work, intended small size, detail crops, gray/silhouette and relevant backgrounds. Use [visual standard](visual-standard.md) for absolute artistic quality. Compare same-size before/after; for exact recreation register landmarks and use overlay; for repair measure unchanged regions and only change authorized scope. If using patterns, inspect 3x3 tile. For human or animal pose, inspect joints, features, growth and contacts. For UI inspect every card's label/art overlap, spacing, font, crop boundaries and hierarchy. For technical forms inspect shared vertices, light/occlusion and meaningful measurements. An XML success, proof filename, or generated report is not visual inspection.
 
-Inspect actual artwork, not just path text. At each checkpoint export a native rendered PNG or inspect the visible Affinity canvas. Review whole composition, silhouette/gray, target size, and zoomed joints/edges. For a set, render alongside adjacent items. Compare same aspect ratio and backgrounds; for reference match, use an aligned reference toggle/overlay and separately inspect at full opacity. Review both Affinity and independent target rendering. Never allow metrics to replace visual judgement.
+## Rubric
+Score brief, concept, composition, construction, silhouette, shape_relationships, colour, line_style, craft, production. Each score must be grounded in actual view and matched benchmarks; 0 broken, 1 amateur, 2 readable study, 3 credible commercial craft, 4 distinctive and resolved. At least 3 each and mean at least 3.5. Nonapplicable fields need reason; concept can be nonapplicable for exact conversion/local repair. User rejection, peer rejection, generic clip art or unresolved quality gap is a veto regardless of score. Do not call work client-approved unless explicitly approved.
 
-Use this rubric with the anchored visual-standard scale: 0 broken, 1 amateur/clip-art, 2 recognizable but not professional, 3 credible commercial craft beside matched references, 4 distinctive and resolved. Justify scores using visible evidence and precise comparisons. Self-scores never establish independent approval.
+## Critique loop
+P0 wrong/corrupt file, missing source/rights, wrong size. P1 bad proportions, amateur shape language, disconnected anatomy, weak readability, major style mismatch, missing geometry or professional gap. P2 local detail, spacing, contour kink. P3 optional preference. Repair P0/P1 first at earliest affected stage; no cosmetic concealment. Record defect location, severity, observed evidence, proposed repair and actual before/after. If repeated repair does not improve shape, change approach. Keep prior verified work.
 
-| Dimension | Concrete questions |
-|---|---|
-| Brief & fidelity | correct subject, dimensions, style, required objects? reference landmarks/spacing correct? |
-| Composition | clear hierarchy, framing, balance, figure-ground, negative space? |
-| Construction | plausible anatomy/attachment, form/perspective, stable support, flow? |
-| Silhouette & geometry | legible, clean contours, no accidental tangents/kinks, intentional corners? |
-| Colour & values | contrast, palette roles, consistent lighting/material, readable grayscale? |
-| Line/style | stroke family, joins/caps, detail hierarchy, appropriate stylization? |
-| Craft & consistency | correct layering, no halos, overlaps, gaps, clipped details, stray marks or artifacts? |
-| Production | native editable source, correct SVG structure, target renders and sizes, export matches? |
+## Evidence and status
+The [job template](../assets/job-template.json) captures output files, preview(s), viewBox and hashes, author report, benchmark viewing records and location-specific comparisons, score evidence, checkpoints, before/after log, user decision and independent review. Use local paths inside the authorized job directory. For final SVG(s), record sha256 of bytes and preview bytes; checker computes a canonical bundle hash of output path, preview path, hashes and expected viewBoxes. The reviewer/owner record must identify exact bundle and evidence file. A modified SVG or preview invalidates review; preserve old approval separately, do not update hashes without new review. Use scripts/check-job.py to compute hash and verify evidence. It verifies evidence structure, file integrity and linter, not aesthetic judgement or authenticity. If no reviewer is available, mark review-ready only if all author gates pass. If renderer/vision/benchmark unavailable or meaningful flaws remain, mark partial/blocked/rejected. A partial-state structural pass means only a truthful status was recorded, not art approval.
 
-For non-applicable criteria note why; do not award points. Default acceptance: no blocker or major defect, every applicable dimension >=3, mean >=3.5, required technical checks passed. For strict fidelity, reference landmarks and proportions must meet brief-specific tolerance (record one before comparison). Exact supplied dimensions must match. User's approval/feedback overrides subjective scores. Do not call work client-approved without client approval.
+For a blind review: save actual isolated rendered images; use review-pack.py with authorized local image inputs; keep key separate; give neutral brief and professional reference examples, collect actual reviewer report and calibration evidence. Do not tell reviewer which are rejected fixtures before scoring. For user decision record actual feedback/evidence. Never claim independent review without it.
 
-## Defect triage
-
-P0 blocker: wrong content, unusable/corrupt file, missing editable vectors, wrong dimensions, failed export/major reference contradiction.
-P1 major: broken proportions, impossible joins, unreadable silhouette at target size, inconsistent light, meaningful collision or severe style mismatch.
-P2 minor: locally awkward spacing, overly dense detail, slight handle kink, imperfect accent.
-P3 optional preference: alternative style with no defect. Preserve approved work rather than chasing subjective novelty indefinitely.
-
-Fix P0/P1 first at the earliest affected stage. Log precise region, observed flaw, hypothesis, one or more targeted changes. Save version and view before/after at same scale. If worse, revert that change, not accepted unrelated work. Repeat until gates pass or explicitly report the blocking condition.
-
-## SVG preflight and independent renders
-
-Run:
-    python scripts/validate-svg.py path/to/final.svg --profile pure
-    python scripts/validate-svg.py path/to/icon.svg --profile icon --viewbox 0 0 24 24
-    python scripts/test-validate.py
-
-The linter checks XML, root, positive viewBox, duplicate IDs, local link resolution, embedded images and external references, unsafe constructs, basic path presence, and profile restrictions. It cannot prove visual quality, path topology, clipping extent, actual contrast, renderer parity or native editability. Treat warnings as review items, not automatic failures. For multiple files run once per export. Strict vector profile forbids raster images/feImage and warns about filters/masks; inspect effects visually and enforce target compatibility. Verify stroke/shape bounds and transparency in real renderer. For web, verify responsive scaling, CSS inherited colours, SVG IDs do not collide when inlined, and accessibility. Optimize only an exported copy and compare rendered output before/after; do not strip IDs that clips/gradients use.
-
-For an independent local preview, optional:
-    python -m pip install cairosvg pillow
-    python scripts/review-sheet.py final.svg review.png --sizes 16 24 48 256 --backgrounds white dark
-Installation only if user/environment permits. CairoSVG requires Cairo native runtime on some platforms and does not support all SVG features. Use already-installed browser/approved renderer when unavailable or incompatible. Compare in the actual deployment renderer too. Run validator before rendering untrusted SVG; do not load remote references. A native Affinity preview and target renderer are mandatory for claims of production parity.
-
-## Final evidence
-
-Record exact native and export paths, format/dimensions, version, screenshot or PNG proof, validator result, independent render check, score and unresolved defects. Reopen the native file and verify several named editable objects via Nodes/Layers. Reopen export and compare. Pure vector: no image elements/embedded bitmap and no rasterized brush/effect. Verify transparency over dark/light. For icon sets verify stroke/optical weight, consistent viewBox and semantic file names. For print verify profile, bleed, dimensions and requested PDF/EPS requirements. Deliver only clean final outputs, with checkpoint work separate. If any test not run, mark not run and why.
-
-## Additional acceptance evidence
-
-For new art, the visual_review record must identify actually viewed professional examples, the creative premise and observed quality gap comparisons; preserve a clean isolated preview and side-by-side evidence. Bind the review to the final exported SVG (or native output for non-SVG tasks) using SHA-256, and the isolated preview's digest. An unresolved visual gap, generic amateur appearance, or explicit owner rejection is a hard fail regardless of scores. Review-ready requires all gates except independent approval; accepted requires a fresh independent reviewer who has actually seen the art and references, or explicit user approval of the exact candidate. A vision-agent reviewer must be calibrated using the old rejected examples and comparable professional examples. Do not imply the checker can judge the pixels or authenticate reviewer claims. For exact conversion only, compare to the approved source without inventing a new design.
-
-
-Use [scenario protocol](scenario-testing.md) and scripts/check-job.py to gate acceptance. Verify rights and an aligned overlay for reference-assisted construction, required stages in order, actual-size preview, before/after comparison, native source reopening, vector editability and target render parity. A missing visual proof cannot be replaced by a high self-score. This structural checker is not a visual reviewer or proof of authentic tool actions.
+## Deliver
+SVG(s), PNG preview(s), build plan/source if used, concise critique/acceptance notes, explicit dimensions/viewBox and limitations. Keep stage/guide files and reference images separate; no bitmap in pure SVG. Preserve versioned copies. Validate actual output after cleanup/optimization and compare appearance. Record any renderer difference, font dependency and unrun test. If tools are missing, use available trusted local renderer and actually inspect, or disclose inability. Do not install external dependencies automatically. For authorized project folders deliver there, not in public skill repository.

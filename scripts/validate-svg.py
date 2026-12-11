@@ -13,6 +13,48 @@ URL = re.compile(r"url\s*\(\s*['\"]?([^)'\"\s]+)['\"]?\s*\)", re.I)
 NUMBER = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
 GRAPHIC = {"path", "rect", "circle", "ellipse", "polygon", "polyline", "line", "text", "use"}
 
+
+PATH_NUM=re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?")
+PATH_ARITY={"M":2,"L":2,"H":1,"V":1,"C":6,"S":4,"Q":4,"T":2,"A":7,"Z":0}
+def valid_path(d):
+    """Check command grammar and finite parameters, not shape topology."""
+    n=len(d);i=0;cmd=None;first=True
+    def ws():
+        nonlocal i
+        while i<n and d[i].isspace():i+=1
+    def parameter(flag=False,allow_comma=False):
+        nonlocal i
+        ws()
+        if i<n and d[i]==",":
+            if not allow_comma:raise ValueError()
+            i+=1;ws()
+        if flag:
+            if i>=n or d[i] not in "01":raise ValueError()
+            v=int(d[i]);i+=1;return v
+        m=PATH_NUM.match(d,i)
+        if not m:raise ValueError()
+        i=m.end();v=float(m.group())
+        if not math.isfinite(v):raise ValueError()
+        return v
+    try:
+        while True:
+            ws()
+            if i>=n:return not first
+            explicit=d[i].isalpha()
+            if explicit:
+                cmd=d[i];i+=1
+                if cmd.upper() not in PATH_ARITY:return False
+                if first and cmd.upper()!="M":return False
+                if cmd.upper()=="Z":
+                    first=False;cmd=None;continue
+            elif cmd is None:return False
+            op=cmd.upper();count=PATH_ARITY[op]
+            vals=[parameter(op=="A" and j in (3,4),allow_comma=(j>0 or not explicit)) for j in range(count)]
+            if op=="A" and min(vals[:2])<0:return False
+            first=False
+            if op=="M":cmd="L" if cmd.isupper() else "l"
+    except (ValueError,OverflowError,KeyError):return False
+
 def local(tag):
     return tag.rsplit("}", 1)[-1]
 
@@ -52,14 +94,16 @@ def lint(path, profile="pure", expected=None):
             ids[ident] += 1
         if tag in GRAPHIC:
             shapes += 1
-        if tag in {"script","foreignObject","animate","animateMotion","animateTransform","set","iframe","object"}:
+        if tag in {"script","foreignObject","animate","animateMotion","animateTransform","set","iframe","object","audio","video","discard"}:
             errors.append(f"Unsafe/nonstatic element <{tag}>")
         if tag in {"image","feImage"} and profile != "hybrid":
             errors.append(f"Raster/image-bearing element <{tag}> in pure vector profile")
         if tag in {"filter","mask","pattern","text"}:
             warnings.append(f"Review <{tag}> for target renderer parity and editability")
-        if tag == "path" and not node.get("d","").strip():
-            errors.append("Empty path d attribute")
+        if tag == "path":
+            d=node.get("d","")
+            if not d.strip():errors.append("Empty path d attribute")
+            elif not valid_path(d):errors.append("Malformed path command data")
         if tag == "style":
             # Conservative: CSS escapes, imports and font-face can obscure remote dependencies.
             css = node.text or ""

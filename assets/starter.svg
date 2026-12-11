@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Editable vector construction starter (replace this title)</title>
+  <defs/>
+  <g id="starter-construction" fill="none" stroke="#64748b" stroke-width="1">
+    <rect x="16" y="16" width="224" height="224" rx="12"/>
+    <path d="M128 16V240M16 128H240" stroke-dasharray="4 4"/>
+  </g>
+  <g id="starter-artwork"/>
+</svg>
