@@ -70,5 +70,27 @@
     "silhouette_without_reference": "",
     "exact_conversion": false,
     "conversion_reason": ""
+  },
+  "visual_review": {
+    "author": "",
+    "verdict": "not-reviewed",
+    "professional_gap": null,
+    "generic_clip_art": null,
+    "creative_premise": "",
+    "candidate_file": "",
+    "candidate_sha256": "",
+    "isolated_preview": "",
+    "preview_sha256": "",
+    "comparison_sheet": "",
+    "author_report": "",
+    "approved_reference": "",
+    "benchmarks": [],
+    "comparisons": [],
+    "user_decision": {
+      "decision": "not-reviewed",
+      "candidate_sha256": "",
+      "evidence": ""
+    },
+    "independent_review": null
   }
 }
