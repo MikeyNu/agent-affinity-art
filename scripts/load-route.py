@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 ROUTES=set("ABCDEFGHIJ")
-CORE=("references/fundamentals.md","references/desktop.md","references/affinity.md","references/qa.md")
+CORE=("references/fundamentals.md","references/desktop.md","references/affinity.md","references/qa.md","references/visual-standard.md")
 def plan(routes,native=False,trial=False):
     routes=tuple(dict.fromkeys(routes))
     if not routes or any(r not in ROUTES for r in routes): raise ValueError("Choose one or more routes A through J")
