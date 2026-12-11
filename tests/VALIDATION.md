@@ -31,3 +31,8 @@ Final tested implementation commit: `c508cbd2ab06b1adb9b83be221018eb820071d36`. 
 - No CairoSVG second-engine comparison was run because the dependency was unavailable; the browser path and browser-backed review sheets were exercised successfully. Renderer parity is a job-specific check.
 - Geometry fixtures demonstrate mathematical operations, clipping and actual rendering, not a professional art standard. The old rejected bird and runner remain negative controls. Independent blinded calibration using actual professional examples, and fresh-agent original illustration creation trials with the new SVG-first skill, have not yet been executed. No claim of improved artistic quality or full battle testing is made based on test counts.
 - Pure SVG is the default; explicit target fonts and renderer behavior still need verification. Offset ribbons and fitted curves are approximations and require visual judgment. The evidence checker verifies recorded state and bytes, not the authenticity or aesthetics of reviews.
+
+
+## v2.1.0 usability release
+
+Final tested implementation `0fbc8a990a37bb779cb8ec5209530f3b93de9fc3`. All 125 tests passed on the Windows clone: compiler 18, geometry 30, job acceptance 32, review 8, route 7, SVG validation 19, workbench 11. Actual workbench job creation, candidate/peer comparison, themed-icon proofs and illustration revisions were exercised. Two fresh-agent production attempts were blocked by account usage limits before work began. Detailed measured route burden, render timings, same-author visual findings and remaining artistic-validation limitations are in [USABILITY.md](USABILITY.md). No commercial approval or independent-agent outcome is claimed.
