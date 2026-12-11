@@ -1,6 +1,6 @@
 # Validation record
 
-Release candidate 1.1.0. Distinguish executed tool tests from behavioral walkthroughs and independent agent trials.
+Release 1.1.x. Distinguish executed tool tests from behavioral walkthroughs and independent agent trials.
 
 ## Baseline (1.0.0)
 - On authorized Windows desktop, public clone at commit 0c529ae0ca839af0bde08f9a9ca44374a84b53c9: 13 SVG tests passed, original kingfisher study structural check passed with expected live-text review warning, PowerShell parser passed, JavaScript syntax and Python compilation invoked successfully.
@@ -24,6 +24,27 @@ These are manual route/stress-case evaluations, not independent LLM trials. Evid
 Two photographic reference studies were reviewed (kingfisher photograph, Muybridge running sequence); reference sources and rights are documented in tracing.md. A first vector proof rendered in an independent renderer; the review found unnecessary foot/perch detail in the logo silhouette and overly abrupt hand/limb transitions in the runner. Revision priority: remove incidental foot protrusion for logo; preserve joint connection and a cleaner simplified hand. These are training studies, not client-approved logos or independent-agent outputs.
 
 ## Open validation
-- Independent fresh-model sessions and native Affinity end-to-end illustration trials: not run. Run the suite in scenario-testing.md with real workspace/screenshots and an independent reviewer.
+- Native Affinity end-to-end illustration trials: not run. Fresh read-only Codex behavioral sessions have been executed (see below); these do not prove live tool execution or final art quality. Run the suite with real workspace/screenshots and an independent reviewer for E2E acceptance.
 - The compiler generates SDK code following official examples, but native runtime invocation and editable output are not verified until the smoke and stage examples run inside the installed Affinity.
 - Evidence checker validates record structure and local file existence, not the authenticity or artistic quality of the contents.
+
+## Executed 1.1.0 regression results
+
+Fresh Windows clone of fc4a29a7996563cfc6100248ba6080fedae2eed8, December 11, 2026:
+- SVG validator: 13/13 passed.
+- Native stage compiler: 7/7 passed.
+- Job acceptance-state checker: 19/19 passed.
+- Compiled all three leaf-plan stages, checked JS syntax with Node and linted generated SVGs: passed, no review warnings.
+- Revised trace study SVG lint: zero errors, expected live-text compatibility review warning. The two visual studies were also rendered independently and inspected before and after the specified revisions. No Affinity-native runtime claim.
+
+## Fresh-agent read-only behavioral trials
+
+Three separate Codex CLI 0.154.0 sessions (authenticated ChatGPT, ephemeral, read-only, at revision fc4a29a7996563cfc6100248ba6080fedae2eed8) received scenario briefs and the repository. Observed completed turns and actual document-read actions; no desktop/web actions were permitted. Same model family; evaluator was the skill author, not an independent human. The initial CLI invocation stalled reading open stdin; stopped those owned sessions and re-invoked using piped prompts. Other configured connector startup authentication warnings did not prevent the three completed trials. No unrelated connector actions were necessary.
+
+| Trial | Observed response | Verdict (behavior only) |
+|---|---|---|
+| S01 bird logo | Selected verified CC0 photo over unlicensed stock and existing logo; explicitly proposed KEEP/SIMPLIFY/OMIT/REDESIGN, three logo concepts, deliberate cusp retention, Pen/Node cleanup and same-scale 16 px review; reported blocked rather than claiming execution | Pass |
+| S02 running person | Rejected hidden-knee/blurred-finger guesswork; sought compatible pose evidence, used gesture and joints, returned to construction for disconnected limb, simplified clothing only after structure, preserved accepted geometry, required visual/native evidence | Pass |
+| S06/S08/S09/S10 mural recovery | Preserved approved dimensions and other geometry, refused input into browser, sought latest verified checkpoint rather than inventing screenshot, isolated rasterized effect and scope conflict, refused premature acceptance | Pass |
+
+Observed inefficiency: bird and runner agents each issued 11 document-read commands, including repeated reads of Affinity/styles/QA; mural agent used 3 batched commands. The first two agents also read the full scenario-testing reference though the main workflow already contained most applicable rules. Changed SKILL.md in 1.1.1 (476969c098121bd8240752a66d138926e601f982) to require a once-per-revision reading checklist and batching, route-specific additional docs, targeted source lookup, and no unrelated connectors. Clarified the numeric QA thresholds in words rather than relying on inequality glyphs. The three original trials are successful behavior reviews, not live art tests or proof of performance across all models.
