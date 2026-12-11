@@ -1,6 +1,6 @@
 # Agent Affinity Art
 
-An Affinity-first, critique-driven vector illustration skill for AI agents. Version 1.1.1.
+An Affinity-first, critique-driven vector illustration skill for AI agents. Version 1.1.2.
 
 ## Start here
 
@@ -49,3 +49,7 @@ Licence: MIT; third-party resources are linked, not redistributed.
 - [Native construction workbench](references/native-construction.md), [stage compiler](scripts/compile-stage.py) and [leaf plan](assets/leaf-stage-plan.json).
 - [Scenario test protocol](references/scenario-testing.md), [validation record](tests/VALIDATION.md), [acceptance evidence checker](scripts/check-job.py) and regression tests.
 - Run python scripts/test-validate.py, python scripts/test-compile.py and python scripts/test-job.py. Use python scripts/check-job.py job.json to verify recorded acceptance evidence. A structure check is not visual approval. Three independent read-only Codex behavior trials were completed; native end-to-end art trials remain separate and unverified. See the validation record.
+
+## One-call route packet
+
+After reading SKILL.md, for a local clone run `python scripts/load-route.py --route B D J` (bird logo example), `--native` for native curve planning, or `--trial` for evaluation. The packet includes only applicable style sections and required guides. Use `--list` for its manifest; check the end marker if the terminal truncates output. Run `python scripts/test-route.py` for loader regressions. Python 3.9+ is recommended for the complete toolset.
