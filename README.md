@@ -40,6 +40,6 @@ Geometry, compilation, linter and evidence checks use the Python standard librar
 
 ## Release and quality boundary
 
-The old editor-centric workflow has been retired from the current tree; Git history preserves it. The previous owner-rejected artwork is still available only for reviewer calibration. A successful synthetic test does not establish visual taste, true independent review or professional output. This release does not claim the earlier art was accepted. See the validation record for observed results and outstanding live art trials.
+The old editor-centric workflow has been retired from the current tree; Git history preserves it. The previous owner-rejected artwork is still available only for reviewer calibration. A successful synthetic test does not establish visual taste, true independent review or professional output. This release does not claim the earlier art was accepted. The final v2.0.0 implementation passed 112 automated regressions on Windows, plus actual Chromium lab, multi-size review-sheet and prior dashboard compatibility renders. These results do not establish professional artistic competence. See the validation record for exact test revisions, visual findings and outstanding live art trials.
 
 MIT license. The repository contains original code/instructions and original negative fixtures; professional reference works are linked for study, not bundled or licensed for copying.
