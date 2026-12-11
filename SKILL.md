@@ -4,7 +4,7 @@ description: Create, repair and refine original editable 2D vector artwork in Af
 license: MIT
 compatibility: Windows Affinity by Canva and authorized Desktop Commander with image inspection. Native scripting is optional and beta; verify the installed SDK. Python 3 for optional export checks. Older Affinity Designer builds use the GUI/import route.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   author: "MikeyNu"
 ---
 
@@ -18,7 +18,7 @@ Read this file completely. Then read the required references. Never invent tools
 
 ## Route the job (before drawing)
 
-Read each required file once per repository revision. Batch reads where the tool allows it; keep a short in-context checklist of files already read, and do not reread whole files simply because another section links to them. Core reading: [fundamentals](references/fundamentals.md), [desktop](references/desktop.md), [Affinity operations](references/affinity.md), [QA](references/qa.md), applicable sections of [styles](references/styles.md). Add [tracing](references/tracing.md) for a natural subject or pose; add [native construction](references/native-construction.md) only for the stage compiler route. [Evaluations](references/evaluations.md) is for unfamiliar routes in a safe scratch document; [scenario testing](references/scenario-testing.md) is for skill evaluation, not every commission. If this is a read-only behavioral trial, plan the scratch exercise but do not execute it. Open [sources](references/sources.md) or targeted API documentation only to resolve an actual question. Do not access unrelated connectors; their availability is not a prerequisite.
+**Fast route loading (preferred for local clones):** after reading this file and choosing routes A–J, run `python scripts/load-route.py --route B D J` (example: natural bird logo). Use `--native` for the stage compiler and `--trial` only when evaluating this skill. The packet contains required core docs and just the selected style sections. Check for the END REFERENCE PACKET marker; if truncated, retrieve only missing sections. If Python is not available, use the manifest/links and batch the reads directly. Do not open the packet and then reread each included file. Read each required file once per repository revision. Batch reads where the tool allows it; keep a short in-context checklist of files already read, and do not reread whole files simply because another section links to them. Core reading: [fundamentals](references/fundamentals.md), [desktop](references/desktop.md), [Affinity operations](references/affinity.md), [QA](references/qa.md), applicable sections of [styles](references/styles.md). Add [tracing](references/tracing.md) for a natural subject or pose; add [native construction](references/native-construction.md) only for the stage compiler route. [Evaluations](references/evaluations.md) is for unfamiliar routes in a safe scratch document; [scenario testing](references/scenario-testing.md) is for skill evaluation, not every commission. If this is a read-only behavioral trial, plan the scratch exercise but do not execute it. Open [sources](references/sources.md) or targeted API documentation only to resolve an actual question. Do not access unrelated connectors; their availability is not a prerequisite.
 
 | User asks for | Style section | Required extra proof |
 |---|---|---|
