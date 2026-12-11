@@ -4,7 +4,7 @@ description: Create, repair and refine original editable 2D vector artwork in Af
 license: MIT
 compatibility: Windows Affinity by Canva and authorized Desktop Commander with image inspection. Native scripting is optional and beta; verify the installed SDK. Python 3 for optional export checks. Older Affinity Designer builds use the GUI/import route.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: "MikeyNu"
 ---
 
@@ -18,7 +18,7 @@ Read this file completely. Then read the required references. Never invent tools
 
 ## Route the job (before drawing)
 
-Always read [fundamentals](references/fundamentals.md), [desktop](references/desktop.md), [Affinity operations](references/affinity.md), [QA](references/qa.md) and the applicable section of [styles](references/styles.md). If unfamiliar with a category, run the matching [evaluation](references/evaluations.md) in a scratch document before attempting the commission. Read [sources](references/sources.md) when a technique/API needs verification.
+Read each required file once per repository revision. Batch reads where the tool allows it; keep a short in-context checklist of files already read, and do not reread whole files simply because another section links to them. Core reading: [fundamentals](references/fundamentals.md), [desktop](references/desktop.md), [Affinity operations](references/affinity.md), [QA](references/qa.md), applicable sections of [styles](references/styles.md). Add [tracing](references/tracing.md) for a natural subject or pose; add [native construction](references/native-construction.md) only for the stage compiler route. [Evaluations](references/evaluations.md) is for unfamiliar routes in a safe scratch document; [scenario testing](references/scenario-testing.md) is for skill evaluation, not every commission. If this is a read-only behavioral trial, plan the scratch exercise but do not execute it. Open [sources](references/sources.md) or targeted API documentation only to resolve an actual question. Do not access unrelated connectors; their availability is not a prerequisite.
 
 | User asks for | Style section | Required extra proof |
 |---|---|---|
@@ -85,4 +85,4 @@ If user requests only final SVG, still retain the editable working source in the
 
 ## Acceptance and regression
 
-Complete the job record with the evidence fields in [job template](assets/job-template.json). Run python scripts/check-job.py job.json before claiming acceptance. A partial/blocked status is valid but is not acceptance. The tool checks required evidence and local files, not artistic quality or the truth of claimed actions. For a tracing job, record rights, landmarks, contour decisions, overlay and clean silhouette; for a tiny asset, save actual-size proof; for repeat patterns inspect a 3x3 repeat. Record exact conversion exemptions only for a genuine user-requested format-only conversion. Use [scenario testing](references/scenario-testing.md) when evaluating this skill or debugging repeated agent failures. Never invent independent trial results.
+Complete the job record with the evidence fields in [job template](assets/job-template.json). Run python scripts/check-job.py job.json before claiming acceptance. A partial/blocked status is valid but is not acceptance. For clarity, each applicable score must be at least 3 out of 4, and the mean must be at least 3.5 out of 4; these are minimum thresholds, not exact-score requirements. The tool checks required evidence and local files, not artistic quality or the truth of claimed actions. For a tracing job, record rights, landmarks, contour decisions, overlay and clean silhouette; for a tiny asset, save actual-size proof; for repeat patterns inspect a 3x3 repeat. Record exact conversion exemptions only for a genuine user-requested format-only conversion. Use [scenario testing](references/scenario-testing.md) when evaluating this skill or debugging repeated agent failures. Never invent independent trial results.
