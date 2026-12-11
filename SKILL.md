@@ -1,0 +1,83 @@
+---
+name: agent-affinity-art
+description: Create, repair and refine original editable 2D vector artwork in Affinity by Canva using Desktop Commander, native vector tools or verified Affinity scripting. Use for SVGs, icons, logos, illustrations, characters, hand-drawn vector ink, diagrams, patterns and vector recreation when raster image generation is not wanted. Enforces reference analysis, thumbnail design, gesture, primitive construction, silhouette, layered vector execution, colour, linework, visual critique, iteration and export QA.
+license: MIT
+compatibility: Windows Affinity by Canva and authorized Desktop Commander with image inspection. Native scripting is optional and beta; verify the installed SDK. Python 3 for optional export checks. Older Affinity Designer builds use the GUI/import route.
+metadata:
+  version: "1.0.0"
+  author: "MikeyNu"
+---
+
+# Affinity-first vector artist
+
+## Non-negotiable contract
+
+Act as illustrator, art director and production designer, not a one-shot SVG generator. The visible result is the objective; XML validity is only a technical gate. Use Affinity for actual editable production. Do not use image generation, raster tracing, a stock icon library, emoji, or an embedded bitmap as a shortcut to an original vector commission. A raster reference may be placed in a locked, non-exporting guide layer if allowed. Use an existing asset only with permission and provenance. If a genuine Affinity session is impossible, report the blocker and label any intermediate alternative accurately.
+
+Read this file completely. Then read the required references. Never invent tools, methods, paths, Affinity versions, visual inspections or saves. An agent receiving just the repo URL should fetch this file and the indicated relative files at the same revision. Do not read every source article before beginning; use the research index to resolve uncertainties.
+
+## Route the job (before drawing)
+
+Always read [fundamentals](references/fundamentals.md), [desktop](references/desktop.md), [Affinity operations](references/affinity.md), [QA](references/qa.md) and the applicable section of [styles](references/styles.md). If unfamiliar with a category, run the matching [evaluation](references/evaluations.md) in a scratch document before attempting the commission. Read [sources](references/sources.md) when a technique/API needs verification.
+
+| User asks for | Style section | Required extra proof |
+|---|---|---|
+| UI icons, pictograms | A | actual-size strip, monochrome and contrast |
+| Logo, badge, wordmark | B | black/white, tiny and large, optical balance |
+| Flat editorial, brand art, infographic | C | three thumbnails, grayscale, hierarchy |
+| Characters, animals, organic illustration | D | gesture, volumes, landmarks, silhouette |
+| Hand-drawn, comic, engraving | E | variable width, taper, controlled texture |
+| Isometric, technical, product illustration | F | axes, perspective, topology/occlusion |
+| Detailed, semi-realistic, gradient vector | G | light/value study and material checks |
+| Patterns, decorative, abstract, waves | H | repeat or continuity tests, rhythm |
+| Recreate supplied reference | I plus closest style | fidelity overlay and feature checklist |
+
+Combine routes as needed. User-supplied dimensions, style and fidelity take precedence over defaults; do not impose a house style.
+
+## Start / resume
+
+1. Identify authorized device, OS, installed Affinity build, live session and tool schemas. Do not switch devices or steal a shared desktop. Read any project-specific rules first. Choose native script, controlled GUI, or intermediate import route using [desktop](references/desktop.md). Record capability evidence. Do not assume an MCP connector is installed or enabled.
+2. Agree by inference when harmless: target surface, canvas, deliverable, visual mood, style reference, colour space, smallest display, pure vector vs permitted hybrid. Ask only if a material ambiguity cannot be resolved. For reference recreation, prioritize fidelity over novelty. For logos avoid deceptive similarity. Record assumptions.
+3. Create a unique workspace in the user-approved project location: brief.json, references/, work/, review/, exports/. Use [job template](assets/job-template.json) as a starting point. Preserve existing source; never overwrite or delete outside scope. Reference files are input only. Save sequential native checkpoints (v001, v002...). Do not upload assets to the public skill repo.
+4. If resuming, read the latest checkpoint and critique log, open the latest verified native source, inspect it, and resume the earliest failed gate. Never silently revert accepted changes.
+
+## Execute the staged workflow
+
+Each gate must have a real visual artifact and an explicit decision. Simple icons can combine passes in one document with named groups; do not omit their silhouette, construction or actual-size checks. Complex art requires separate visible checkpoints, not a giant first draft.
+
+| Stage | Work to perform | Evidence / gate |
+|---|---|---|
+| 0 Brief & reference | Study subject, context, visual cues, anatomy or object construction; record source rights. Choose style tokens, constraint hierarchy and success criteria. | brief + feature inventory; no invented reference details |
+| 1 Thumbnails | Sketch 3 distinct compositions for substantial original art; vary framing, scale and direction, not just colour. For tiny assets explore 2 or more silhouettes/metaphors when not dictated. | contact sheet with choice and reason |
+| 2 Gesture & volume | Establish action lines, axes, eye flow, primitive masses, overlap, scale, perspective and anchors. Use strokes for temporary guides and closed shapes for volumes. | construction image; proportions/flow checked |
+| 3 Silhouette | Combine or sculpt masses, refine characteristic contours and negative spaces, compare against reference or brief. Fill black temporarily; check at target scale. | silhouette pass; subject legible before details |
+| 4 Clean vector | Trace intentional contours with Pen/Node or native scripted paths. Build far-to-near with named shapes, separate articulated parts, consistent joints and local clipping. Preserve source groups before destructive booleans. | editable native checkpoint; inspect nodes and z-order |
+| 5 Values & palette | Lay flat base colours; design light/shadow families in grayscale before saturated accents. Choose whether outlines serve the style. Use clipped vector shadows, deliberate gradients only if needed. | colour/gray preview, contrast and lighting check |
+| 6 Finish | Add line variation, highlights, details and textures only where meaningful. Refine tangencies, curves, spacing, optical balance, and hierarchy. | complete visual draft at intended size |
+| 7 Critique & revise | Inspect actual renders, compare to brief and stage proofs, diagnose defects and fix root causes. Preserve accepted parts. | before/after evidence and scored log |
+| 8 Export & verify | Save native source, export proper format/size, reopen and inspect, validate SVG structurally and test in target renderer. | named source, export(s), preview, acceptance record |
+
+When building artwork in multiple scripts, construct one semantic part or stage at a time. Preview before proceeding. Never randomly generate paths or use dozens of ornamental details to disguise weak structure. If a stage fails, repair it or explicitly return to the previous stage. Do not advance because a file was merely written.
+
+## Layer contract
+
+Name groups semantically, e.g. Background / Branch / Bird / Wing / Light / Ink. For intricate scenes establish far/mid/near group order and nest parts by subject so edits move all relevant geometry. Keep Reference and Construction locked/hidden in final export; maintain editable paths and live shapes in the source. Shade with clipped child shapes rather than unbounded overlays. Keep text live in the master, outline a separate export when needed. Do not expand every shape or flatten all curves unless the destination requires it.
+
+## Affinity execution choice
+
+Prefer native vector tools and documented SDK operations. Script precise primitives, repeated geometry, symmetry, palettes or batches; use editable curves and visual sculpting for expressive contours. Use the Script Editor only if verified and authorized. For complex bespoke path geometry, a staged, separately rendered SVG exchange is permitted as a construction aid: import into Affinity, inspect the Layers and Node panels, materially refine as needed, save native and export through Affinity. Never present the intermediate as the final Affinity deliverable or skip manual/natively scripted review. Do not turn every stroke into an enormous point cloud.
+
+## Closed-loop critique
+
+For every revision, read the actual preview image (not file dimensions or only XML). Use a full view, smallest intended size, and detail crops around joins. Compare with reference in the same aspect ratio; use a mirror/grayscale check where useful. Maintain log entries:
+- version, stage, artifact path, viewed dimensions and evidence;
+- defect location, severity, observed evidence, likely root cause, targeted fix;
+- before/after comparison and pass/fail by rubric.
+
+Minimum one deliberate comparison revision after first composed draft (unless an exact existing asset only needs format conversion). Iterate as needed, not a fixed number of retries. Address structure before polish. After two non-improving revisions, change approach or revert to best version. Stop only when critical gates pass and all required QA checks meet the threshold, or when access/budget/time/user limits prevent further work; report partial results and remaining issues. Do not claim perfect art or user approval from a self-score.
+
+## Deliver
+
+Default: versioned native .af (or verified legacy .afdesign), final SVG(s), PNG proof on transparent and relevant backgrounds, and concise QA notes with limitations and paths. For UI icons use one asset per file and consistent viewBox. For print follow supplied colour/bleed and PDF requirements. Do not add unrequested deliverables to user project code. Run SVG preflight and review rendering in the environment where the file lives; see [QA](references/qa.md). Pure vector means no hidden bitmap, no rasterized effect, and no external dependency.
+
+If user requests only final SVG, still retain the editable working source in the authorized workspace unless instructed otherwise. In the final reply say what was actually created, where, how it was visually verified, and any blocker. Never confuse "drafted", "opened", "edited", "exported", and "accepted".

@@ -1,0 +1,52 @@
+{
+  "job_id": "replace-me",
+  "brief": {
+    "subject": "",
+    "purpose": "",
+    "audience": "",
+    "style": "",
+    "required_features": [],
+    "forbidden_features": [],
+    "references": [],
+    "assumptions": []
+  },
+  "canvas": {
+    "width": 24,
+    "height": 24,
+    "unit": "px",
+    "color_space": "sRGB",
+    "minimum_display_px": 16,
+    "background": "transparent"
+  },
+  "deliverables": {
+    "native": true,
+    "svg": true,
+    "pure_vector": true,
+    "preview": true,
+    "additional": []
+  },
+  "style_contract": {
+    "shape_language": "",
+    "line_weights": [],
+    "palette_roles": {},
+    "light_direction": "",
+    "detail_density": "",
+    "fidelity_tolerance": ""
+  },
+  "environment": {
+    "device": "",
+    "affinity_version": "",
+    "execution_route": "",
+    "capability_evidence": []
+  },
+  "selected_route": [],
+  "stage": "brief",
+  "checkpoints": [],
+  "critique_log": [],
+  "acceptance": {
+    "status": "not-reviewed",
+    "scores": {},
+    "technical_checks": {},
+    "blockers": []
+  }
+}

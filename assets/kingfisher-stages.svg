@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320">
+<title>Kingfisher vector construction study: gesture, silhouette, colour</title>
+<rect width="960" height="320" rx="12" fill="#f5f1e9"/>
+<g fill="#2b3941" font-family="sans-serif" font-size="15" font-weight="bold">
+<text x="28" y="36">01 / GESTURE + MASS</text><text x="348" y="36">02 / SILHOUETTE</text><text x="668" y="36">03 / SELECTIVE DETAIL</text></g>
+<g transform="translate(10 35)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M78 222Q155 207 260 227" stroke="#af997b" stroke-width="12" fill="none"/>
+<ellipse cx="137" cy="139" rx="45" ry="69" transform="rotate(-26 137 139)" fill="#e2c99d" stroke="#af997b" stroke-width="2"/>
+<ellipse cx="162" cy="84" rx="42" ry="34" transform="rotate(-8 162 84)" fill="#d7e1d8" stroke="#8fa49d" stroke-width="2"/>
+<path d="M195 78L263 92L194 98Z M110 180L73 226L128 194Z" fill="#d7e1d8" stroke="#8fa49d" stroke-width="2"/>
+<path d="M175 70Q128 105 142 154T84 222" fill="none" stroke="#c55d43" stroke-width="3"/>
+<path d="M105 129L174 151M140 74L199 88M132 182L153 217" fill="none" stroke="#637c7a" stroke-width="2" stroke-dasharray="5 5"/>
+</g>
+<g transform="translate(330 35)" fill="#273d40">
+<path d="M78 222Q155 207 260 227" stroke="#af997b" stroke-width="12" fill="none" stroke-linecap="round"/>
+<path d="M73 226L108 179C92 149 108 120 128 108C109 75 136 48 166 50C193 50 207 66 205 79L263 92L202 99C196 110 184 113 177 121C199 152 185 187 155 198L152 213L166 215L162 221L143 219L140 198L130 196L123 213L134 216L130 222L113 219L115 194Z"/>
+</g>
+<g transform="translate(650 35)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M78 222Q155 207 260 227" stroke="#906447" stroke-width="12" fill="none"/>
+<path d="M80 218Q155 205 260 224" stroke="#c59a69" stroke-width="3" fill="none"/>
+<path d="M73 226L109 177L139 181L112 207Z" fill="#184b64"/>
+<path d="M128 108C101 120 93 149 109 180C122 202 145 202 161 195C191 182 199 151 177 121Z" fill="#e68444"/>
+<path d="M129 110C111 124 107 145 119 167C127 182 145 185 157 173C170 159 166 139 152 128Z" fill="#f2ae63"/>
+<path d="M129 108C109 75 136 48 166 50C193 50 207 66 205 79L202 99C196 110 184 113 177 121L158 131Z" fill="#146d86"/>
+<path d="M129 82C137 61 162 55 181 63C165 67 144 78 139 93Z" fill="#359eb0"/>
+<path d="M194 79L263 92L193 98L187 92Z" fill="#273d40"/>
+<path d="M194 89L258 92" stroke="#667477" stroke-width="2"/>
+<path d="M165 99Q181 102 193 93L188 110L177 121Q166 119 165 99Z" fill="#f4e7d1"/>
+<path d="M122 121C103 140 111 166 137 184C155 166 160 145 147 130C141 123 131 120 122 121Z" fill="#13566e"/>
+<path d="M120 130Q127 155 140 168M132 130Q143 151 145 156" stroke="#3293a5" stroke-width="3" fill="none"/>
+<circle cx="181" cy="82" r="6" fill="#192e33"/><circle cx="183" cy="80" r="1.7" fill="#fff8e8"/>
+<path d="M127 191L119 214L131 218M148 194L147 216L163 218" stroke="#b9673a" stroke-width="5" fill="none"/>
+</g>
+<path d="M320 48V295M640 48V295" stroke="#d8cfc1" stroke-width="1"/>
+</svg>
