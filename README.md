@@ -1,6 +1,6 @@
 # Agent Affinity Art
 
-An Affinity-first, critique-driven vector illustration skill for AI agents. Version 1.1.0.
+An Affinity-first, critique-driven vector illustration skill for AI agents. Version 1.1.1.
 
 ## Start here
 
@@ -48,4 +48,4 @@ Licence: MIT; third-party resources are linked, not redistributed.
 - [Two photo-assisted studies](assets/trace-studies.svg) and [reference provenance](assets/trace-studies.md).
 - [Native construction workbench](references/native-construction.md), [stage compiler](scripts/compile-stage.py) and [leaf plan](assets/leaf-stage-plan.json).
 - [Scenario test protocol](references/scenario-testing.md), [validation record](tests/VALIDATION.md), [acceptance evidence checker](scripts/check-job.py) and regression tests.
-- Run python scripts/test-validate.py, python scripts/test-compile.py and python scripts/test-job.py. Use python scripts/check-job.py job.json to verify recorded acceptance evidence. A structure check is not visual approval. Fresh-agent native trials are separate from deterministic regressions.
+- Run python scripts/test-validate.py, python scripts/test-compile.py and python scripts/test-job.py. Use python scripts/check-job.py job.json to verify recorded acceptance evidence. A structure check is not visual approval. Three independent read-only Codex behavior trials were completed; native end-to-end art trials remain separate and unverified. See the validation record.
