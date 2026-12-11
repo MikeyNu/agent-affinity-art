@@ -1,6 +1,6 @@
 # Agent Affinity Art
 
-An Affinity-first, critique-driven vector illustration skill for AI agents. Version 1.1.2.
+An Affinity-first, critique-driven vector illustration skill for AI agents. Version 1.2.0.
 
 ## Start here
 
@@ -23,11 +23,13 @@ A syntactically correct SVG is not necessarily good art. The skill treats visual
 - [Style routes](references/styles.md): recipes by visual language and asset category.
 - [Affinity operations](references/affinity.md): native tools, scripting and export decisions.
 - [Desktop execution](references/desktop.md): Desktop Commander, safe UI control, visual feedback, recovery.
+- [Professional visual standards](references/visual-standard.md): professional portfolio studies, creative direction, matched-scale critique, visual vetoes and independent review.
+- [Artistic audit](tests/ARTISTIC-AUDIT.md): owner-rejected studies preserved as negative calibration controls, not positive examples.
 - [Production QA](references/qa.md): scored critique, export checks and stopping rules.
 - [Practice and evaluations](references/evaluations.md): calibration tasks and failure cases.
 - [Research index](references/sources.md): source links and what they informed.
 - [Job template](assets/job-template.json): portable brief, constraints and review state.
-- [Stage demo](assets/kingfisher-stages.svg): original visual construction study, not a finished commission.
+- [Construction fixture](assets/kingfisher-stages.svg): unapproved early study; not a quality exemplar.
 - [Native smoke script](scripts/affinity-smoke.js): small editable native-geometry test; run only in a scratch document.
 - [Windows helper](scripts/affinity-ui.ps1): probe, screenshot and guarded single UI actions.
 - [SVG preflight](scripts/validate-svg.py): dependency-free structural checks.
@@ -45,10 +47,10 @@ Licence: MIT; third-party resources are linked, not redistributed.
 ## Reference tracing, native workbench and scenario QA
 
 - [Selective photographic tracing](references/tracing.md): reference selection, rights, anatomical landmark construction, contour reduction, smoothing and optical refinement.
-- [Two photo-assisted studies](assets/trace-studies.svg) and [reference provenance](assets/trace-studies.md).
+- [Rejected photo-assisted studies](assets/trace-studies.svg) and [reference provenance](assets/trace-studies.md). Retained for negative-control testing, not as professionally acceptable examples.
 - [Native construction workbench](references/native-construction.md), [stage compiler](scripts/compile-stage.py) and [leaf plan](assets/leaf-stage-plan.json).
 - [Scenario test protocol](references/scenario-testing.md), [validation record](tests/VALIDATION.md), [acceptance evidence checker](scripts/check-job.py) and regression tests.
-- Run python scripts/test-validate.py, python scripts/test-compile.py and python scripts/test-job.py. Use python scripts/check-job.py job.json to verify recorded acceptance evidence. A structure check is not visual approval. Three independent read-only Codex behavior trials were completed; native end-to-end art trials remain separate and unverified. See the validation record.
+- Run python scripts/test-validate.py, python scripts/test-compile.py and python scripts/test-job.py. Use python scripts/check-job.py job.json to verify recorded acceptance evidence. A structure check is not visual approval. Version 1.2.0 requires three actually viewed professional benchmarks for new art, location-specific visual comparison, no unresolved artistic gap, exact-file hashes and independent visual approval or explicit user approval for accepted status. Review-ready is distinct from accepted. On a fresh Windows clone all 65 automated regressions passed, including 21 added visual evidence and artistic veto cases. Five previous read-only behavioral trials did not validate professional visual output. Independent blinded artistic calibration and native end-to-end art trials remain unverified. See the validation record.
 
 ## One-call route packet
 
