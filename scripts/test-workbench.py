@@ -28,6 +28,12 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):w.proof(self.root,["a.svg"],label="../bad")
     def test_sizes(self):
         self.assertEqual(w.fit([0,0,640,480],240),(240,180))
+    def test_theme_variant(self):
+        data=SVG.replace(b"black",b"currentColor");variant=w.theme_variant(data,"dark",True)
+        self.assertIn(b"color:#edf3f6 !important",variant);self.assertNotIn(b"#edf3f6",data)
+        self.assertEqual(w.theme_variant(data,"white",True),data)
+        self.assertEqual(w.theme_variant(SVG,"dark",True),SVG)
+        self.assertEqual(w.theme_variant(data,"dark",False),data)
     def test_bad_sizes(self):
         with self.assertRaises(ValueError):w.proof(self.root,["a.svg"],sizes=[16,16])
 if __name__=="__main__":unittest.main()

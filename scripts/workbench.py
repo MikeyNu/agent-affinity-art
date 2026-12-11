@@ -59,6 +59,14 @@ def fit(vb,s):
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 
+def theme_variant(data,bg,enabled=False):
+    """Review-only SVG root color override; original bytes and digest unchanged."""
+    if not enabled or bg!="dark" or b"currentcolor" not in data.lower():return data
+    root=ET.fromstring(data)
+    root.set("style",root.get("style","").rstrip(";")+";color:#edf3f6 !important;")
+    ET.register_namespace("","http://www.w3.org/2000/svg")
+    return ET.tostring(root,encoding="utf-8")
+
 def inputs(root,candidates,peers,profile,expected):
     v=module("svg_validator","validate-svg.py")
     paths=[(job_file(root,x),False) for x in candidates]+[(job_file(root,x),True) for x in peers]
@@ -73,7 +81,7 @@ def inputs(root,candidates,peers,profile,expected):
         result.append(dict(path=path,peer=peer,data=data,viewbox=dimensions(data),warnings=warnings))
     return result
 
-def proof(root,candidates,peers=(),sizes=(16,24,48),profile="pure",expected=None,label="v001",backend="auto",backgrounds=("white","dark")):
+def proof(root,candidates,peers=(),sizes=(16,24,48),profile="pure",expected=None,label="v001",backend="auto",backgrounds=("white","dark"),theme_current_color=False):
     root=Path(root).resolve()
     if not LABEL.fullmatch(label):raise ValueError("Invalid proof label")
     if not sizes or len(sizes)>6 or len(set(sizes))!=len(sizes) or any(type(s) is not int or not 8<=s<=1024 for s in sizes):
@@ -97,9 +105,9 @@ def proof(root,candidates,peers=(),sizes=(16,24,48),profile="pure",expected=None
                 from playwright.sync_api import sync_playwright
                 pw=stack.enter_context(sync_playwright())
                 browser=pw.chromium.launch(headless=True)
-                stack.callback(browser.close);engine="browser"
+                stack.callback(browser.close)
                 page=browser.new_page(device_scale_factor=1)
-                page.route("**/*",lambda route:route.abort())
+                page.route("**/*",lambda route:route.abort());engine="browser"
             except Exception as e:
                 if backend=="browser":raise ValueError("Browser unavailable: "+str(e).splitlines()[0]) from e
         if engine is None:
@@ -126,9 +134,11 @@ def proof(root,candidates,peers=(),sizes=(16,24,48),profile="pure",expected=None
                 for bi,bg in enumerate(backgrounds):
                     x=(bi*len(sizes)+ci)*cell;y=ri*row_h
                     tile=Image.new("RGBA",(cell-8,row_h-32),BACKGROUNDS[bg])
-                    tile.alpha_composite(art,((tile.width-w)//2,(tile.height-h)//2))
+                    variant=theme_variant(item["data"],bg,theme_current_color)
+                    display=art if variant==item["data"] else Image.open(io.BytesIO(render(variant,w,h))).convert("RGBA")
+                    tile.alpha_composite(display,((tile.width-w)//2,(tile.height-h)//2))
                     sheet.paste(tile.convert("RGB"),(x+4,y+27))
-                    title=("Peer" if item["peer"] else "Art")+" "+str(ri+1)+" / "+str(w)+"x"+str(h)
+                    title=("Peer" if item["peer"] else "Art")+" "+str(ri+1)+" / "+str(w)+"x"+str(h)+(" / themed" if variant!=item["data"] else "")
                     draw.text((x+6,y+4),title,fill="#17212b")
                     draw.text((x+6,y+15),item["path"].stem[:20],fill="#17212b")
             png=dest/(("peer" if item["peer"] else "art")+f"-{ri+1:02d}.png")
@@ -139,18 +149,18 @@ def proof(root,candidates,peers=(),sizes=(16,24,48),profile="pure",expected=None
             manifest.append({**row,"peer":item["peer"],"warnings":item["warnings"]})
             if not item["peer"]:outputs.append(row)
         sheet.save(dest/"family-proof.png")
-        (dest/"manifest.json").write_text(json.dumps({"backend":engine,"sizes":list(sizes),"backgrounds":list(backgrounds),"assets":manifest,"outputs":outputs,"status":"not-reviewed","note":"Rendered only. Dark background uses as-authored SVG color, not simulated CSS currentColor inheritance. Actual reviewer must inspect and verify target."},indent=2)+"\n",encoding="utf-8")
+        (dest/"manifest.json").write_text(json.dumps({"backend":engine,"sizes":list(sizes),"backgrounds":list(backgrounds),"assets":manifest,"outputs":outputs,"status":"not-reviewed","theme_current_color":theme_current_color,"note":"Rendered only. Themed dark cells are review-only SVG root color overrides, not source changes or proof of target CSS integration. Individual PNG previews preserve actual source appearance. Actual reviewer must inspect and verify target."},indent=2)+"\n",encoding="utf-8")
     return dest/"family-proof.png"
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="cmd",required=True)
     q=sub.add_parser("init");q.add_argument("job",type=Path);q.add_argument("--route",nargs="+",required=True);q.add_argument("--brief",required=True);q.add_argument("--scope",choices=["original","recreation","local-repair","exact-conversion"],default="original")
-    q=sub.add_parser("proof");q.add_argument("job",type=Path);q.add_argument("--svg",nargs="+",required=True);q.add_argument("--peer",nargs="+",default=[]);q.add_argument("--sizes",type=int,nargs="+",default=[16,24,48]);q.add_argument("--profile",choices=["pure","icon"],default="pure");q.add_argument("--viewbox",type=float,nargs=4);q.add_argument("--label",default="v001");q.add_argument("--backend",choices=["auto","browser","cairo"],default="auto");q.add_argument("--backgrounds",nargs="+",choices=sorted(BACKGROUNDS),default=["white","dark"])
+    q=sub.add_parser("proof");q.add_argument("job",type=Path);q.add_argument("--svg",nargs="+",required=True);q.add_argument("--peer",nargs="+",default=[]);q.add_argument("--sizes",type=int,nargs="+",default=[16,24,48]);q.add_argument("--profile",choices=["pure","icon"],default="pure");q.add_argument("--viewbox",type=float,nargs=4);q.add_argument("--label",default="v001");q.add_argument("--backend",choices=["auto","browser","cairo"],default="auto");q.add_argument("--backgrounds",nargs="+",choices=sorted(BACKGROUNDS),default=["white","dark"]);q.add_argument("--theme-current-color",action="store_true",help="Simulate light inherited currentColor in dark proof cells only")
     a=p.parse_args()
     try:
         if a.cmd=="init":print("Job:",init_job(a.job,a.route,a.brief,a.scope))
         else:
-            path=proof(a.job,a.svg,a.peer,a.sizes,a.profile,a.viewbox,a.label,a.backend,a.backgrounds)
+            path=proof(a.job,a.svg,a.peer,a.sizes,a.profile,a.viewbox,a.label,a.backend,a.backgrounds,a.theme_current_color)
             print("Proof:",path,"\nManifest:",path.parent/"manifest.json","\nActually inspect at target size. No artistic acceptance recorded.")
     except (ValueError,KeyError,TypeError,OSError,ImportError) as e:p.error(str(e))
 if __name__=="__main__":main()
