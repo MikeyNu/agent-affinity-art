@@ -7,6 +7,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 import re
 import math
+from svg_render import BACKENDS
 
 BACKGROUNDS={"white":"#ffffff","dark":"#17212b","gray":"#808080"}
 
@@ -64,7 +65,7 @@ def main():
     p.add_argument("svg",type=Path);p.add_argument("output",type=Path)
     p.add_argument("--sizes",type=int,nargs="+",default=[16,24,48,256])
     p.add_argument("--backgrounds",nargs="+",choices=sorted(BACKGROUNDS),default=["white","dark"])
-    p.add_argument("--backend",choices=["auto","browser","cairo"],default="auto")
+    p.add_argument("--backend",choices=BACKENDS,default="auto")
     a=p.parse_args()
     try:
         engines,warnings=create_sheet(a.svg,a.output,a.sizes,a.backgrounds,a.backend)

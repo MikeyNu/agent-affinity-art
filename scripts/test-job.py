@@ -43,7 +43,17 @@ class Tests(unittest.TestCase):
     def test_uncalibrated(self):self.j["visual_review"]["independent_review"]["calibration_passed"]=False;self.fail("calibration")
     def test_stale_peer(self):self.j["visual_review"]["independent_review"]["bundle_sha256"]="0"*64;self.fail("Independent review is stale")
     def test_score(self):self.j["acceptance"]["scores"]["construction"]=2;self.fail("construction")
-    def test_mean(self):self.j["acceptance"]["scores"]={k:3 for k in g.CRITERIA};self.fail("Mean score")
+    def test_no_mean_beauty_gate(self):
+        self.j["acceptance"]["scores"]={k:3 for k in g.CRITERIA}
+        self.assertEqual(g.check_job(self.j,self.root),[])
+    def test_qualitative_benchmark_assessment(self):
+        self.j["acceptance"].update(scores={},score_evidence={})
+        self.assertEqual(g.check_job(self.j,self.root),[])
+        self.j["visual_review"]["comparisons"][0]["outcome"]="fails"
+        self.fail("comparison gap")
+    def test_high_scores_cannot_offset_major_defect(self):
+        self.j["acceptance"]["major_defects"]=["Hand does not grip the handle"]
+        self.fail("Unresolved major defects")
     def test_no_score_evidence(self):self.j["acceptance"]["score_evidence"].pop("concept");self.fail("score evidence")
     def test_no_revision(self):self.j["critique_log"]=[];self.fail("comparison revision")
     def test_no_stage(self):self.j["checkpoints"].pop(2);self.fail("gesture")

@@ -104,15 +104,14 @@ def check_job(job,root):
     req(not a.get("blockers"),"Unresolved blockers");req(not a.get("major_defects"),"Unresolved major defects")
     scores=a.get("scores",{});notes=a.get("score_evidence",{});na=a.get("not_applicable",{})
     req(isinstance(scores,dict) and isinstance(notes,dict) and isinstance(na,dict),"Invalid rubric")
-    values=[]
-    if all(isinstance(x,dict) for x in (scores,notes,na)):
+    # Scores are optional descriptive anchors. An average cannot establish
+    # commercial fitness; exact benchmark comparisons and defect vetoes below do.
+    if all(isinstance(x,dict) for x in (scores,notes,na)) and scores:
         for k in CRITERIA:
             if k not in {"brief","craft","production","construction","silhouette","shape_relationships","composition","concept","line_style"} and filled(na.get(k)):continue
             if preserve and k=="concept" and filled(na.get(k)):continue
             s=scores.get(k);ok=type(s) in (int,float) and math.isfinite(s) and 3<=s<=4
             req(ok,"Missing/failed score: "+k);req(filled(notes.get(k)),"Missing observed score evidence: "+k)
-            if ok:values.append(s)
-        req(bool(values) and sum(values)/len(values)>=3.5,"Mean score below 3.5")
     author=visual.get("author")
     req(filled(author) and filled(visual.get("creative_premise")),"Missing author/premise")
     req(visual.get("verdict")=="review-ready","Author verdict not review-ready")
@@ -170,7 +169,10 @@ def main():
         errors=check_job(j,a.job.resolve().parent)
     except (ValueError,TypeError,KeyError,OSError) as exc:p.error(str(exc))
     for e in errors:print("FAIL:",e)
-    print(("FAIL" if errors else "PASS")+" evidence record; claimed status: "+str(j.get("acceptance",{}).get("status")))
+    claimed=j.get("acceptance",{}).get("status")
+    if not errors and claimed not in {"review-ready","accepted"}:
+        print("STATUS ONLY; claimed status: "+str(claimed)+". Completeness and art quality were not checked for this status.")
+    else:print(("FAIL" if errors else "PASS")+" evidence record; claimed status: "+str(claimed))
     print("Not artistic approval or authentication of reviewer claims.")
     return int(bool(errors))
 if __name__=="__main__":raise SystemExit(main())

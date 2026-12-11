@@ -14,6 +14,7 @@ import math
 import re
 from pathlib import Path
 import xml.etree.ElementTree as ET
+from svg_render import Renderer, BACKENDS, doctor
 
 ROOT=Path(__file__).resolve().parents[1]
 LABEL=re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$")
@@ -87,7 +88,7 @@ def proof(root,candidates,peers=(),sizes=(16,24,48),profile="pure",expected=None
     if not sizes or len(sizes)>6 or len(set(sizes))!=len(sizes) or any(type(s) is not int or not 8<=s<=1024 for s in sizes):
         raise ValueError("Choose up to six distinct sizes 8..1024")
     if not backgrounds or len(set(backgrounds))!=len(backgrounds) or any(x not in BACKGROUNDS for x in backgrounds):raise ValueError("Invalid backgrounds")
-    if profile not in ("pure","icon") or backend not in ("auto","browser","cairo"):raise ValueError("Invalid profile/backend")
+    if profile not in ("pure","icon") or backend not in BACKENDS:raise ValueError("Invalid profile/backend")
     items=inputs(root,candidates,peers,profile,expected)
     dest=(root/"review"/label).resolve()
     if not dest.is_relative_to(root) or dest.exists():raise ValueError("Use a new proof label inside this job")
@@ -96,31 +97,10 @@ def proof(root,candidates,peers=(),sizes=(16,24,48),profile="pure",expected=None
     total_w=cell*len(sizes)*len(backgrounds)
     total_h=row_h*len(items)
     if total_w*total_h>40_000_000:raise ValueError("Sheet too large; split families or reduce sizes")
-    # Open one renderer for all candidate and benchmark assets.
-    from contextlib import ExitStack
-    with ExitStack() as stack:
-        engine=None;browser=None
-        if backend in ("auto","browser"):
-            try:
-                from playwright.sync_api import sync_playwright
-                pw=stack.enter_context(sync_playwright())
-                browser=pw.chromium.launch(headless=True)
-                stack.callback(browser.close)
-                page=browser.new_page(device_scale_factor=1)
-                page.route("**/*",lambda route:route.abort());engine="browser"
-            except Exception as e:
-                if backend=="browser":raise ValueError("Browser unavailable: "+str(e).splitlines()[0]) from e
-        if engine is None:
-            try:import cairosvg;engine="cairo"
-            except ImportError as e:raise ValueError("No installed renderer; use an authorized browser or CairoSVG") from e
-        def render(data,w,h):
-            if engine=="browser":
-                page.set_viewport_size({"width":w,"height":h})
-                url="data:image/svg+xml;base64,"+base64.b64encode(data).decode("ascii")
-                page.set_content(f'<html><body style="margin:0;overflow:hidden"><img id="art" src="{url}" style="display:block;width:{w}px;height:{h}px;object-fit:contain"></body></html>')
-                page.locator("#art").evaluate("(el)=>el.decode()")
-                return page.screenshot(omit_background=True)
-            return cairosvg.svg2png(bytestring=data,output_width=w,output_height=h,unsafe=False)
+    # Reuse a browser when available; fall back to another actually working engine.
+    with Renderer(backend) as renderer:
+        engine=renderer.backend
+        render=renderer.render
         dest.mkdir(parents=True,exist_ok=False)
         sheet=Image.new("RGB",(total_w,total_h),"#d2d5d6");draw=ImageDraw.Draw(sheet)
         outputs=[];manifest=[]
@@ -149,16 +129,18 @@ def proof(root,candidates,peers=(),sizes=(16,24,48),profile="pure",expected=None
             manifest.append({**row,"peer":item["peer"],"warnings":item["warnings"]})
             if not item["peer"]:outputs.append(row)
         sheet.save(dest/"family-proof.png")
-        (dest/"manifest.json").write_text(json.dumps({"backend":engine,"sizes":list(sizes),"backgrounds":list(backgrounds),"assets":manifest,"outputs":outputs,"status":"not-reviewed","theme_current_color":theme_current_color,"note":"Rendered only. Themed dark cells are review-only SVG root color overrides, not source changes or proof of target CSS integration. Individual PNG previews preserve actual source appearance. Actual reviewer must inspect and verify target."},indent=2)+"\n",encoding="utf-8")
+        (dest/"manifest.json").write_text(json.dumps({"backend":engine,"renderer_version":renderer.version,"fallback_reasons":renderer.failures,"sizes":list(sizes),"backgrounds":list(backgrounds),"assets":manifest,"outputs":outputs,"status":"not-reviewed","theme_current_color":theme_current_color,"note":"Rendered only. Themed dark cells are review-only SVG root color overrides, not source changes or proof of target CSS integration. Individual PNG previews preserve actual source appearance. Actual reviewer must inspect and verify target."},indent=2)+"\n",encoding="utf-8")
     return dest/"family-proof.png"
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="cmd",required=True)
+    sub.add_parser("doctor",help="Probe installed renderers with an actual small render")
     q=sub.add_parser("init");q.add_argument("job",type=Path);q.add_argument("--route",nargs="+",required=True);q.add_argument("--brief",required=True);q.add_argument("--scope",choices=["original","recreation","local-repair","exact-conversion"],default="original")
-    q=sub.add_parser("proof");q.add_argument("job",type=Path);q.add_argument("--svg",nargs="+",required=True);q.add_argument("--peer",nargs="+",default=[]);q.add_argument("--sizes",type=int,nargs="+",default=[16,24,48]);q.add_argument("--profile",choices=["pure","icon"],default="pure");q.add_argument("--viewbox",type=float,nargs=4);q.add_argument("--label",default="v001");q.add_argument("--backend",choices=["auto","browser","cairo"],default="auto");q.add_argument("--backgrounds",nargs="+",choices=sorted(BACKGROUNDS),default=["white","dark"]);q.add_argument("--theme-current-color",action="store_true",help="Simulate light inherited currentColor in dark proof cells only")
+    q=sub.add_parser("proof");q.add_argument("job",type=Path);q.add_argument("--svg",nargs="+",required=True,help="SVG paths inside and relative to the job directory");q.add_argument("--peer",nargs="+",default=[],help="Peer paths inside and relative to the job; copy authorized references into its references folder first");q.add_argument("--sizes",type=int,nargs="+",default=[16,24,48]);q.add_argument("--profile",choices=["pure","icon"],default="pure");q.add_argument("--viewbox",type=float,nargs=4);q.add_argument("--label",default="v001");q.add_argument("--backend",choices=BACKENDS,default="auto");q.add_argument("--backgrounds",nargs="+",choices=sorted(BACKGROUNDS),default=["white","dark"]);q.add_argument("--theme-current-color",action="store_true",help="Simulate light inherited currentColor in dark proof cells only")
     a=p.parse_args()
     try:
-        if a.cmd=="init":print("Job:",init_job(a.job,a.route,a.brief,a.scope))
+        if a.cmd=="doctor":print(json.dumps(doctor(),indent=2))
+        elif a.cmd=="init":print("Job:",init_job(a.job,a.route,a.brief,a.scope))
         else:
             path=proof(a.job,a.svg,a.peer,a.sizes,a.profile,a.viewbox,a.label,a.backend,a.backgrounds,a.theme_current_color)
             print("Proof:",path,"\nManifest:",path.parent/"manifest.json","\nActually inspect at target size. No artistic acceptance recorded.")
