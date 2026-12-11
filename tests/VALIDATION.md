@@ -1,6 +1,6 @@
 # Validation record
 
-Release 1.1.x. Distinguish executed tool tests from behavioral walkthroughs and independent agent trials.
+Releases 1.1.x and 1.2.0. Distinguish executed tool tests from behavioral walkthroughs and independent agent trials.
 
 ## Baseline (1.0.0)
 - On authorized Windows desktop, public clone at commit 0c529ae0ca839af0bde08f9a9ca44374a84b53c9: 13 SVG tests passed, original kingfisher study structural check passed with expected live-text review warning, PowerShell parser passed, JavaScript syntax and Python compilation invoked successfully.
@@ -54,3 +54,11 @@ Observed inefficiency: bird and runner agents each issued 11 document-read comma
 Both fresh read-only reruns (S01 and S02) at 476969c098121bd8240752a66d138926e601f982 completed and retained the expected reference-selection, silhouette/anatomical repair and honest blocked status behaviors. However, they issued 11 and 12 document-read commands respectively. The instruction to avoid rereading did not resolve the efficiency issue; no improvement is claimed.
 
 Added scripts/load-route.py in 1.1.2 to assemble core references and only the applicable style sections with a manifest and end marker. Agents can load a packet with one invocation and request individual missing/truncated sections if necessary. Added five unit regressions covering route selection, deduplication, tracing inclusion/exclusion, optional flags and invalid routes. On the Windows clone at 9c818d30991a640ff387c5358747a339f05af94b, 5/5 route-loader tests passed and the B/D/J manifest command returned the expected files. Cumulative executed automated tests: 44/44 (39 prior tests plus five route-loader tests). The loader's behavioral adoption has not yet been measured in a fresh live-model trial; the earlier five read-only trials do not prove the loader reduced model tool calls. Native Affinity runtime/visual E2E remains untested.
+
+## 1.2.0 professional visual-quality audit
+
+Owner feedback supersedes earlier positive self-assessments: the old kingfisher and runner are artistically rejected. The SVGs remain unchanged as negative controls. See [ARTISTIC-AUDIT.md](ARTISTIC-AUDIT.md) and [professional visual standards](../references/visual-standard.md). The same-author visual reassessment compared actual rendered candidates against published portfolio images and examined Lucide source SVGs. This is not a blind independent critique, and portfolio previews do not prove native vector editability.
+
+Fresh Windows clone at `650a8bb05d73c34d66b34671e268028a1781e3bf` via Desktop Commander: `test-validate.py` 13/13; `test-compile.py` 7/7; `test-job.py` 40/40; `test-route.py` 5/5. Total 65/65, exit code 0. The route B/D/J manifest includes the professional visual standard. The 21 additional synthetic regression cases exercise mandatory benchmark viewing, distinct references, precise comparisons, generic-art and professional-gap vetoes, user/peer rejection, reviewer independence and calibration, stale file digests, exact conversion and honest review-ready/rejected states. A synthetic fixture is not a real artwork or a reviewer trial. Subsequent documentation updates did not modify these tested scripts.
+
+Not run: independent blind visual calibration using positive and negative examples; new professional-quality replacement illustrations; Affinity-native end-to-end creation/edit/reopen/export trials. No claim of improved final art, professional certification, or full battle-testing is made on the basis of evidence-validator success.
