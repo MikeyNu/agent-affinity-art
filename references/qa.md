@@ -1,10 +1,14 @@
 # Quality assurance, iterative critique and export
 
+## Separate technical checks from artistic judgment
+
+Read [professional visual standards](visual-standard.md) before judging art. Inspect comparable, actually viewed professional works and the candidate as an isolated image at matched scale. The owner's rejection of earlier SVGs is a negative control. Do not use those studies as positive quality examples.
+
 ## Observe, diagnose, repair
 
 Inspect actual artwork, not just path text. At each checkpoint export a native rendered PNG or inspect the visible Affinity canvas. Review whole composition, silhouette/gray, target size, and zoomed joints/edges. For a set, render alongside adjacent items. Compare same aspect ratio and backgrounds; for reference match, use an aligned reference toggle/overlay and separately inspect at full opacity. Review both Affinity and independent target rendering. Never allow metrics to replace visual judgement.
 
-Use this rubric, independently score each 0-4: 0 absent/broken, 1 severe, 2 recognizable with defects, 3 professional with minor issues, 4 meets brief with convincing intentionality. A self-score is a process heuristic, not objective certification.
+Use this rubric with the anchored visual-standard scale: 0 broken, 1 amateur/clip-art, 2 recognizable but not professional, 3 credible commercial craft beside matched references, 4 distinctive and resolved. Justify scores using visible evidence and precise comparisons. Self-scores never establish independent approval.
 
 | Dimension | Concrete questions |
 |---|---|
@@ -47,5 +51,8 @@ Installation only if user/environment permits. CairoSVG requires Cairo native ru
 Record exact native and export paths, format/dimensions, version, screenshot or PNG proof, validator result, independent render check, score and unresolved defects. Reopen the native file and verify several named editable objects via Nodes/Layers. Reopen export and compare. Pure vector: no image elements/embedded bitmap and no rasterized brush/effect. Verify transparency over dark/light. For icon sets verify stroke/optical weight, consistent viewBox and semantic file names. For print verify profile, bleed, dimensions and requested PDF/EPS requirements. Deliver only clean final outputs, with checkpoint work separate. If any test not run, mark not run and why.
 
 ## Additional acceptance evidence
+
+For new art, the visual_review record must identify actually viewed professional examples, the creative premise and observed quality gap comparisons; preserve a clean isolated preview and side-by-side evidence. Bind the review to the final exported SVG (or native output for non-SVG tasks) using SHA-256, and the isolated preview's digest. An unresolved visual gap, generic amateur appearance, or explicit owner rejection is a hard fail regardless of scores. Review-ready requires all gates except independent approval; accepted requires a fresh independent reviewer who has actually seen the art and references, or explicit user approval of the exact candidate. A vision-agent reviewer must be calibrated using the old rejected examples and comparable professional examples. Do not imply the checker can judge the pixels or authenticate reviewer claims. For exact conversion only, compare to the approved source without inventing a new design.
+
 
 Use [scenario protocol](scenario-testing.md) and scripts/check-job.py to gate acceptance. Verify rights and an aligned overlay for reference-assisted construction, required stages in order, actual-size preview, before/after comparison, native source reopening, vector editability and target render parity. A missing visual proof cannot be replaced by a high self-score. This structural checker is not a visual reviewer or proof of authentic tool actions.
