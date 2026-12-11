@@ -8,6 +8,8 @@ class Tests(unittest.TestCase):
     def test_bird(self):
         s=route.render(["B","D","J"])
         self.assertIn("references/tracing.md",s)
+        self.assertIn("references/visual-standard.md",s)
+        self.assertIn("absolute quality gate",s)
         self.assertIn("## B.",s);self.assertIn("## D.",s);self.assertIn("## J.",s)
         self.assertNotIn("## A. Interface icons",s)
         self.assertTrue(s.endswith("END REFERENCE PACKET"))
