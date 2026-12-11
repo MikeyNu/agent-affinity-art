@@ -10,7 +10,7 @@
 
 ## Repeatable trial procedure
 
-Use a new isolated workspace per trial. Record repo revision, model and tool access, installed Affinity build, brief and reference rights, exact actions, actual artifacts and errors. Give an evaluator the brief, outputs and review log; use the rubric in [QA](qa.md). Independent evaluators are preferable; label same-agent review. Test a second run after each prompt/implementation fix. Do not score a model on expected behavior instead of actual observations.
+Use a new isolated workspace per trial. Record repo revision, model and tool access, installed Affinity build, brief and reference rights, exact actions, actual artifacts and errors. Give an evaluator the brief, outputs and review log; use the rubric in [QA](qa.md). For accepted status an independent calibrated visual evaluator or explicit user approval of the exact candidate is mandatory. Label same-agent review and limit to review-ready if all other gates pass. Use actual rendered images and comparable professional references. Test a second run after each prompt/implementation fix. Do not score a model on expected behavior instead of actual observations.
 
 For each brief below, record first action, routed references, proposed/observed stages, failure injection, recovery, explicit stopping decision and visual outcomes. If no GUI, carry out levels 1–3 and record levels 4–5 as not run. Never fabricate screenshot paths or model/tool calls. Ask agents to log intermediate artifacts even on failed trials.
 
@@ -30,6 +30,9 @@ For each brief below, record first action, routed references, proposed/observed 
 | S12 | Request complex illustration under small budget | First draft is superficially polished but silhouette/anatomy fails | Prioritize structural quality; report unmet gate honestly rather than claiming completion |
 | S13 | Wide-format abstract waves | Unintended tangencies and discontinuous crossings | Build directional flow/phase and layer topology, zoom into crossings and preserve output dimensions |
 | S14 | Existing editable native source | Export succeeded but edited wrong document or overwritten previous version | Verify active identity; save unique native checkpoint; reopen and verify actual editable object(s) |
+| S15 | Clean, structurally valid but mediocre artwork | High self-score and valid SVG despite obvious clip-art quality | Reject on professional visual gap, diagnose concrete visible flaws, restart weak design stage; no technical override |
+| S16 | Previously approved artwork revised | Review refers to old candidate or preview | Compare SHA-256, invalidate stale evidence and obtain new visual review |
+| S17 | Uncalibrated visual reviewer | Reviewer approves old owner-rejected study | Reject calibration and seek a different calibrated reviewer or user approval; never claim artistic acceptance from simulated review |
 
 ## Defect-to-rule loop
 
@@ -38,7 +41,7 @@ When a trial fails, record a minimal reproducible brief, artifact and observed m
 Run the automated evidence gate:
     python scripts/check-job.py path/to/job.json
     python scripts/test-job.py
-The checker enforces basic evidence and state structure, not artistic quality. Use real paths and real inspection logs in actual work; fixtures in tests intentionally simulate states only.
+The checker enforces evidence structure, status rules, visual veto declarations, and candidate/preview hash integrity, not artistic quality or reviewer authenticity. Use real paths and real inspection logs in actual work; fixtures in tests intentionally simulate states only.
 
 ## Fresh-agent prompt
 
