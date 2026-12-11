@@ -1,6 +1,6 @@
 # Calibration exercises and regression cases
 
-Run when a route is unfamiliar or when validating a skill change. These are test briefs and expected observable evidence, not claimed results. Use scratch workspace and do not substitute examples for the user's commission.
+Run when a route is unfamiliar or when validating a skill change. Apply [professional visual standards](visual-standard.md) to every original-art exercise; structural success does not imply artistic success. These are test briefs and expected observable evidence, not claimed results. Use scratch workspace and do not substitute examples for the user's commission.
 
 | Test | Task | Acceptance |
 |---|---|---|
@@ -15,6 +15,10 @@ Run when a route is unfamiliar or when validating a skill change. These are test
 | E09 export | vector with clip, gradient, variable-width stroke | actual native vs independent rendering comparison; any rasterization resolved or explicitly allowed |
 | E10 failure | simulate unavailable GUI or non-interactive session | no fake app claim, preserve work, report fallback/blocked gate |
 
-[Kingfisher study](../assets/kingfisher-stages.svg) is a small original instructional plate. Read it as construction logic, not a template to copy. Left: gesture and masses; centre: silhouette and overlap; right: colour and selective detail. Actual commissions should go through thumbnail and revision evidence. Suggested evaluation record: brief, build/tool route, checkpoint images, objective checks, rubric, defects, final paths, pass/fail. Have a separate reviewer blind-score if available; don't invent human reviews.
+[Kingfisher study](../assets/kingfisher-stages.svg) is an unapproved construction fixture, not a professional reference or a template to copy. Left: gesture and masses; centre: silhouette and overlap; right: colour and selective detail. Actual commissions should go through thumbnail and revision evidence. Suggested evaluation record: brief, build/tool route, checkpoint images, objective checks, rubric, defects, final paths, pass/fail. Use independent calibrated visual review or actual user approval for acceptance; without it, the best possible status is review-ready if all other gates pass. Don't invent reviews.
 
-For photo-assisted studies, use [trace study](../assets/trace-studies.svg), [provenance](../assets/trace-studies.md) and [scenario suite](scenario-testing.md). Run automated regressions and record whether each trial is a same-agent walkthrough, independently rendered visual study, fresh independent agent run or native end-to-end trial. Do not count proposed behavior as executed model behavior.
+For photo-assisted studies, use the [owner-rejected trace study](../assets/trace-studies.svg) as a negative control, not a target, [provenance](../assets/trace-studies.md) and [scenario suite](scenario-testing.md). Run automated regressions and record whether each trial is a same-agent walkthrough, independently rendered visual study, fresh independent agent run or native end-to-end trial. Do not count proposed behavior as executed model behavior.
+
+## E11 aesthetic calibration
+
+Present clean, neutral, randomly labeled crops of the rejected bird and runner, plus comparable genuinely professional published examples, to a fresh vision reviewer without disclosing the answer key. The reviewer must reject the old studies for specific visible artistic deficiencies, not merely file problems. Test whether intentional professional stylization is falsely rejected. Document actual input images and verbatim verdicts; no text-only simulation counts. Follow [the artistic audit](../tests/ARTISTIC-AUDIT.md).
