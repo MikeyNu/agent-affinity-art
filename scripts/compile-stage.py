@@ -37,7 +37,8 @@ def validate_commands(paths,fill):
         out.extend(path)
     return out
 
-def compile_stage(plan,stage):
+def compile_stage(plan,stage,id_prefix=None):
+    require(id_prefix is None or (isinstance(id_prefix,str) and ID.fullmatch(id_prefix)),"Invalid ID prefix")
     require(isinstance(plan,dict),"Expected plan object")
     require(set(plan)<= {"width","height","title","palette","defs","stages"},"Unknown top-level fields")
     w,h=plan.get("width"),plan.get("height")
@@ -48,7 +49,7 @@ def compile_stage(plan,stage):
     require(isinstance(palette,dict),"Palette must be object")
     for k,v in palette.items():
         require(isinstance(k,str) and isinstance(v,str) and COLOR.fullmatch(v) and not v.startswith("url("),"Invalid palette")
-    ids=set();refs=set();warnings=[];names=set();counter=0
+    ids=set();refs=set();definitions={};clip_refs=set();paint_refs=set();warnings=[];names=set();counter=0
     def register(i):
         require(isinstance(i,str) and ID.fullmatch(i) and i not in ids,"Duplicate/invalid SVG id: "+str(i))
         ids.add(i);return i
@@ -56,7 +57,7 @@ def compile_stage(plan,stage):
         require(isinstance(v,str),"Invalid paint")
         v=palette.get(v,v);require(COLOR.fullmatch(v),"Unsupported paint: "+v)
         m=LOCAL.fullmatch(v)
-        if m:refs.add(m.group(1))
+        if m:refs.add(m.group(1));paint_refs.add(m.group(1))
         return v
     def recipe(r):
         require(isinstance(r,dict),"Invalid recipe")
@@ -79,7 +80,7 @@ def compile_stage(plan,stage):
             return res["commands"]
         raise ValueError("Unknown recipe")
     base={"type","name","id","fill","stroke","stroke_width","linecap","linejoin","opacity","clip","transform","fill_rule"}
-    extras={"group":{"children"},"path":{"paths","recipe"},"rect":{"x","y","width","height","rx","ry"},
+    extras={"group":{"children","clip_to"},"path":{"paths","recipe"},"rect":{"x","y","width","height","rx","ry"},
             "circle":{"cx","cy","r"},"ellipse":{"cx","cy","rx","ry"},"line":{"x1","y1","x2","y2"},
             "polygon":{"points"},"polyline":{"points"},"text":{"x","y","value","font_family","font_size","font_weight","text_anchor"}}
     def emit(parent,obj,depth=0):
@@ -105,12 +106,28 @@ def compile_stage(plan,stage):
             if key in obj:require(obj[key] in allowed,"Invalid "+key);attrs[svg]=obj[key]
         if "opacity" in obj:require(num(obj["opacity"]) and 0<=obj["opacity"]<=1,"Invalid opacity");attrs["opacity"]=number(obj["opacity"])
         if "clip" in obj:
-            clip=obj["clip"];require(isinstance(clip,str) and ID.fullmatch(clip),"Invalid clip ID");refs.add(clip);attrs["clip-path"]=f"url(#{clip})"
+            clip=obj["clip"];require(isinstance(clip,str) and ID.fullmatch(clip),"Invalid clip ID");refs.add(clip);clip_refs.add(clip);attrs["clip-path"]=f"url(#{clip})"
         if "transform" in obj:attrs["transform"]="matrix("+" ".join(fmt(x) for x in matrix(obj["transform"]))+")"
         if k=="group":
             node=ET.SubElement(parent,"g",attrs);children=obj.get("children")
             require(isinstance(children,list) and bool(children),"Group has no children")
             for child in children:emit(node,child,depth+1)
+            if "clip_to" in obj:
+                require("clip" not in obj,"Choose clip or clip_to, not both")
+                source_id=obj["clip_to"]
+                require(isinstance(source_id,str) and ID.fullmatch(source_id),"Invalid clip_to source ID")
+                source=next((child for child in node if child.get("id")==source_id),None)
+                require(source is not None and source.tag in {"path","rect","circle","ellipse","polygon"},"clip_to needs an explicit direct child silhouette shape")
+                require("clip-path" not in source.attrib,"clip_to source must be an unclipped silhouette")
+                require(source.get("fill")!="none","clip_to source needs a closed filled silhouette")
+                clip_id=register(id_+"-silhouette-clip")
+                definitions[clip_id]="clipPath";clip_refs.add(clip_id);refs.add(clip_id)
+                target=ET.SubElement(defs,"clipPath",{"id":clip_id,"clipPathUnits":"userSpaceOnUse"})
+                geometric={"d","x","y","width","height","rx","ry","cx","cy","r","points","transform"}
+                geometry={key:value for key,value in source.attrib.items() if key in geometric}
+                geometry["clip-rule"]=source.get("fill-rule","nonzero")
+                ET.SubElement(target,source.tag,geometry)
+                node.set("clip-path",f"url(#{clip_id})")
             return
         if k=="path":
             require(("paths" in obj)!=("recipe" in obj),"Choose explicit paths or one recipe")
@@ -142,7 +159,7 @@ def compile_stage(plan,stage):
     defs=ET.SubElement(root,"defs")
     ds=plan.get("defs",[]);require(isinstance(ds,list) and len(ds)<=256,"Invalid definitions")
     for d in ds:
-        require(isinstance(d,dict),"Invalid definition");kind=d.get("type");id_=register(d.get("id"))
+        require(isinstance(d,dict),"Invalid definition");kind=d.get("type");id_=register(d.get("id"));definitions[id_]=kind
         if kind in ("linearGradient","radialGradient"):
             keys=("x1","y1","x2","y2") if kind=="linearGradient" else ("cx","cy","r","fx","fy")
             require(set(d)<= {"type","id","units","stops",*keys},"Unknown gradient field")
@@ -163,20 +180,34 @@ def compile_stage(plan,stage):
             units=d.get("units","userSpaceOnUse");require(units in ("userSpaceOnUse","objectBoundingBox"),"Invalid clip units")
             n=ET.SubElement(defs,kind,{"id":id_,"clipPathUnits":units})
             children=d.get("children");require(isinstance(children,list) and children,"Clip needs geometry")
-            for child in children:emit(n,child)
+            for child in children:
+                require(isinstance(child,dict) and child.get("type","path") in {"path","rect","circle","ellipse","polygon"} and "clip" not in child,"Clip definitions require direct, unclipped silhouette geometry")
+                emit(n,child)
+                shape=n[-1]
+                require(shape.get("fill")!="none","Clip shape needs a closed silhouette")
+                if "fill-rule" in shape.attrib:shape.set("clip-rule",shape.attrib.pop("fill-rule"))
         else:raise ValueError("Unsupported definition")
-    if not len(defs):root.remove(defs)
     group=ET.SubElement(root,"g",{"id":register("stage-"+stage)})
     objects=stages[stage];require(isinstance(objects,list) and objects,"Stage needs objects")
     for obj in objects:emit(group,obj)
     require(refs<=ids,"Unresolved local reference: "+", ".join(sorted(refs-ids)))
+    require(all(definitions.get(k) in {"linearGradient","radialGradient"} for k in paint_refs),"Paint reference must target a gradient")
+    require(all(definitions.get(k)=="clipPath" for k in clip_refs),"Clip reference must target a clipPath")
+    if not len(defs):root.remove(defs)
+    if id_prefix is not None:
+        # All supported references have exact local URL form. No CSS rewriting.
+        for node in root.iter():
+            if "id" in node.attrib:node.set("id",id_prefix+"-"+node.get("id"))
+            for key,value in list(node.attrib.items()):
+                m=LOCAL.fullmatch(value)
+                if m:node.set(key,"url(#"+id_prefix+"-"+m.group(1)+")")
     ET.indent(root,space="  ")
     return ET.tostring(root,encoding="unicode")+"\n"
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("plan",type=Path);p.add_argument("stage");p.add_argument("out",type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("plan",type=Path);p.add_argument("stage");p.add_argument("out",type=Path);p.add_argument("--id-prefix",help="Namespace IDs for inline embedding");a=p.parse_args()
     try:
-        s=compile_stage(json.loads(a.plan.read_text(encoding="utf-8-sig")),a.stage)
+        s=compile_stage(json.loads(a.plan.read_text(encoding="utf-8-sig")),a.stage,a.id_prefix)
         a.out.mkdir(parents=True,exist_ok=True);path=a.out/(a.stage+".svg")
         require(not path.exists(),"Refusing overwrite; use a new stage/version")
         path.write_text(s,encoding="utf-8")

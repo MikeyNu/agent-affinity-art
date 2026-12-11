@@ -49,6 +49,18 @@ class GeometryTests(unittest.TestCase):
         self.near(iso_project((1,1,1)),(0,0));self.near(iso_project((1,0,0)),(math.sqrt(3)/2,.5))
     def test_projection(self):self.near(perspective_project((2,3,10),focal=5),(1,-1.5))
     def test_contrast(self):self.assertAlmostEqual(contrast_ratio("#fff","#000"),21)
+    def test_zero_precision(self):
+        self.assertEqual(fmt(120,0),"120");self.assertEqual(fmt(-.01,0),"0")
+    def test_invalid_precision(self):
+        with self.assertRaises(ValueError):fmt(1,13)
+    def test_signed_curvature_join(self):
+        a=((-3,1),(-2,1),(-1,0),(0,0))
+        b=((0,0),(1,0),(2,-1),(3,-1))
+        self.assertAlmostEqual(join_metrics(a,b)["angle_deg"],0)
+        self.assertGreater(join_metrics(a,b)["curvature_delta"],0)
+        self.assertAlmostEqual(curvature(a,1),curvature(b,0))
+    def test_fit_closed_run(self):
+        with self.assertRaises(ValueError):fit_cubic([(0,0),(1,1),(0,0)],(1,0),(-1,0))
     def test_bad_color(self):
         with self.assertRaises(ValueError):contrast_ratio("#xyz","#fff")
 if __name__=="__main__":unittest.main()

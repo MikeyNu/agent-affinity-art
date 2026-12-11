@@ -26,7 +26,9 @@ def lerp(a,b,t): return add(mul(a,1-t),mul(b,t))
 
 def fmt(x,precision=5):
     if not math.isfinite(x): raise ValueError("Nonfinite coordinate")
-    z=f"{x:.{precision}f}".rstrip("0").rstrip(".")
+    if type(precision) is not int or not 0<=precision<=12:raise ValueError("Precision 0..12")
+    z=f"{x:.{precision}f}"
+    if precision:z=z.rstrip("0").rstrip(".")
     return "0" if z in ("","-0") else z
 
 def path_string(commands,precision=5):
@@ -78,10 +80,14 @@ def cubic_derivative(c,t):
 def cubic_second(c,t):
     a,b,d,e=map(pt,c)
     return mul(lerp(add(sub(d,mul(b,2)),a),add(sub(e,mul(d,2)),b),t),6)
-def curvature(c,t):
+def signed_curvature(c,t):
+    """Signed planar curvature in the stated y-down coordinate convention."""
     d=cubic_derivative(c,t);n=norm(d)
     if n<=EPS:return None
-    return abs(cross(d,cubic_second(c,t)))/n**3
+    return cross(d,cubic_second(c,t))/n**3
+def curvature(c,t):
+    k=signed_curvature(c,t)
+    return None if k is None else abs(k)
 def split_cubic(c,t):
     a,b,d,e=map(pt,c)
     if not 0<=t<=1:raise ValueError("t must be 0..1")
@@ -100,7 +106,7 @@ def join_metrics(left,right):
     a,b=cubic_derivative(left,1),cubic_derivative(right,0)
     if min(norm(a),norm(b))<=EPS:return {"angle_deg":None,"c1_delta":norm(sub(a,b)),"curvature_delta":None}
     angle=math.degrees(math.atan2(abs(cross(a,b)),dot(a,b)))
-    return {"angle_deg":angle,"c1_delta":norm(sub(a,b)),"curvature_delta":abs(curvature(left,1)-curvature(right,0))}
+    return {"angle_deg":angle,"c1_delta":norm(sub(a,b)),"curvature_delta":abs(signed_curvature(left,1)-signed_curvature(right,0))}
 def roots(a,b,c):
     if abs(a)<=EPS:return [] if abs(b)<=EPS else [-c/b]
     d=b*b-4*a*c
@@ -130,6 +136,7 @@ def fit_cubic(points,start_direction,end_direction):
     """Fixed endpoint least squares; residual is at chord parameter, not nearest distance."""
     ps=list(map(pt,points));ts=chord_parameters(ps)
     a,b=ps[0],ps[-1];u,v=unit(pt(start_direction)),unit(pt(end_direction))
+    if norm(sub(b,a))<=EPS:raise ValueError("Split closed contour into open fitting runs with distinct endpoints")
     aa=ab=bb=ar=br=0.
     for p,t in zip(ps,ts):
         h=1-t;k0=h**3;k1=3*h*h*t;k2=3*h*t*t;k3=t**3

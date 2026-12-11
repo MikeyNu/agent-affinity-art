@@ -38,6 +38,45 @@ class Tests(unittest.TestCase):
     def test_unresolved(self):
         self.plan["stages"]["silhouette"][0]["fill"]="url(#missing)"
         with self.assertRaises(ValueError):c.compile_stage(self.plan,"silhouette")
+    def test_clip_matches_base(self):
+        p=json.loads((ROOT/"assets/geometry-lab-plan.json").read_text(encoding="utf-8"))
+        r=ET.fromstring(c.compile_stage(p,"geometry"))
+        ns={"s":"http://www.w3.org/2000/svg"}
+        base=r.find(".//s:rect[@id='lab-base-silhouette']",ns)
+        grp=next(g for g in r.findall(".//s:g",ns) if base in list(g))
+        clip_id=grp.get("clip-path")[5:-1]
+        crop=r.find(".//s:clipPath[@id='"+clip_id+"']/s:rect",ns)
+        for key in ("x","y","width","height","rx"):self.assertEqual(base.get(key),crop.get(key))
+        self.assertNotIn("fill",crop.attrib)
+    def test_clip_to_requires_direct_child(self):
+        p=json.loads((ROOT/"assets/geometry-lab-plan.json").read_text(encoding="utf-8"))
+        group=next(x for x in p["stages"]["geometry"] if x["name"]=="Clipped planes")
+        group["clip_to"]="lab-teal"
+        with self.assertRaisesRegex(ValueError,"direct child"):c.compile_stage(p,"geometry")
+    def test_typed_paint_reference(self):
+        self.plan["stages"]["silhouette"][0]["id"]="not-a-gradient"
+        self.plan["stages"]["silhouette"][0]["fill"]="url(#not-a-gradient)"
+        with self.assertRaisesRegex(ValueError,"gradient"):c.compile_stage(self.plan,"silhouette")
+    def test_typed_clip_reference(self):
+        p=json.loads((ROOT/"assets/geometry-lab-plan.json").read_text(encoding="utf-8"))
+        p["stages"]["geometry"][0]["clip"]="lab-teal"
+        with self.assertRaisesRegex(ValueError,"clipPath"):c.compile_stage(p,"geometry")
+    def test_prefix(self):
+        p=json.loads((ROOT/"assets/geometry-lab-plan.json").read_text(encoding="utf-8"))
+        a=ET.fromstring(c.compile_stage(p,"geometry","asset-a"))
+        b=ET.fromstring(c.compile_stage(p,"geometry","asset-b"))
+        ia={x.get("id") for x in a.iter() if x.get("id")}
+        ib={x.get("id") for x in b.iter() if x.get("id")}
+        self.assertFalse(ia & ib)
+        for node in a.iter():
+            for v in node.attrib.values():
+                if v.startswith("url(#"):self.assertIn(v[5:-1],ia)
+    def test_clip_evenodd_transform(self):
+        p={"width":100,"height":100,"stages":{"x":[{"type":"group","name":"g","clip_to":"base","children":[{"name":"mass","id":"base","fill":"black","fill_rule":"evenodd","transform":[1,0,0,1,10,15],"paths":[[["M",0,0],["L",40,0],["L",40,40],["Z"]],[["M",5,5],["L",12,5],["L",12,12],["Z"]]]}]}]}}
+        r=ET.fromstring(c.compile_stage(p,"x"))
+        ns={"s":"http://www.w3.org/2000/svg"}
+        crop=r.find(".//s:clipPath/s:path",ns)
+        self.assertEqual(crop.get("clip-rule"),"evenodd");self.assertEqual(crop.get("transform"),"matrix(1 0 0 1 10 15)")
     def test_text_escape(self):
         self.plan["stages"]["text"]=[{"name":"label","type":"text","x":1,"y":10,"font_size":10,"value":"<a>&","fill":"black"}]
         self.assertIn("&lt;a&gt;&amp;",c.compile_stage(self.plan,"text"))

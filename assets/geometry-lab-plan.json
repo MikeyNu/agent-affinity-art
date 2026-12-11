@@ -28,22 +28,6 @@
           "teal"
         ]
       ]
-    },
-    {
-      "type": "clipPath",
-      "id": "lab-window",
-      "children": [
-        {
-          "type": "rect",
-          "name": "Lab crop",
-          "x": 0,
-          "y": 0,
-          "width": 240,
-          "height": 190,
-          "rx": 16,
-          "fill": "black"
-        }
-      ]
     }
   ],
   "stages": {
@@ -177,17 +161,17 @@
               [
                 [
                   "M",
-                  38,
-                  144
+                  44,
+                  137
                 ],
                 [
                   "C",
-                  80,
-                  100,
-                  132,
-                  58,
-                  195,
-                  22
+                  82,
+                  99,
+                  131,
+                  59,
+                  189,
+                  27
                 ]
               ]
             ]
@@ -384,7 +368,6 @@
           360,
           260
         ],
-        "clip": "lab-window",
         "children": [
           {
             "type": "rect",
@@ -394,7 +377,8 @@
             "width": 220,
             "height": 156,
             "rx": 26,
-            "fill": "url(#lab-teal)"
+            "fill": "url(#lab-teal)",
+            "id": "lab-base-silhouette"
           },
           {
             "name": "Shadow plane",
@@ -431,7 +415,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "clip_to": "lab-base-silhouette"
       },
       {
         "type": "group",
